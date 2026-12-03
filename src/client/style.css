@@ -32,8 +32,8 @@ button:disabled {
   opacity: 0.45;
   cursor: default;
 }
-button[aria-expanded='true'],
-button[aria-pressed='true'] {
+button[aria-expanded="true"],
+button[aria-pressed="true"] {
   border-color: var(--vscode-focusBorder, #95baff);
 }
 :focus-visible {
@@ -59,8 +59,7 @@ main {
   white-space: nowrap;
 }
 small,
-.muted,
-footer {
+.muted {
   color: var(--vscode-descriptionForeground, #adb4c4);
 }
 small {
@@ -131,7 +130,7 @@ nav button {
     background-position: var(--sheet-end, 133.3333%) 0;
   }
 }
-.scene[data-paused='true'] .sprite {
+.scene[data-paused="true"] .sprite {
   animation-play-state: paused;
 }
 .pet-name {
@@ -244,7 +243,7 @@ h2 {
   display: flex;
   gap: 8px;
 }
-input:not([type='checkbox'], [type='range']),
+input:not([type="checkbox"], [type="range"]),
 select {
   min-width: 0;
   width: 100%;
@@ -265,7 +264,7 @@ select {
   flex-wrap: wrap;
   gap: 8px;
 }
-.settings input[type='range'] {
+.settings input[type="range"] {
   width: 100%;
   accent-color: var(--vscode-button-background, #95baff);
 }
@@ -275,21 +274,13 @@ select {
 .settings .checkbox {
   flex-wrap: nowrap;
 }
-input[type='checkbox'] {
+input[type="checkbox"] {
   accent-color: var(--vscode-checkbox-background, #567bc0);
 }
 .muted {
   line-height: 1.5;
   font-size: 12px;
   margin: 0;
-}
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 8px 12px;
-  font-size: 11px;
 }
 .error {
   padding: 8px 12px;

@@ -3,5 +3,5 @@ extends:
 pre-commit:
   jobs:
     - name: format
-      run: pnpm exec oxfmt {staged_files}
+      run: npx --no-install oxfmt {staged_files}
       stage_fixed: true

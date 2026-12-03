@@ -27,35 +27,34 @@
 
 ## Разработка
 
-Нужны Node.js **22.12+**, pnpm **10.32.1**, VS Code **1.96+**.
+Нужны Node.js **22.12+**, npm **11+**, VS Code **1.96+**. Зависимости зафиксированы в `package-lock.json`; `npm ci` устанавливает их без изменения lockfile. Настройка `legacy-peer-deps` в `.npmrc` сохраняет проверенный набор инструментов при конфликтующих peer-декларациях общего ESLint-пресета.
 
 ```sh
-corepack enable
-pnpm install
-pnpm build
+npm ci
+npm run build
 ```
 
 Откройте этот каталог в VS Code и нажмите **F5**, выбрав **Run Anime Pets**. Задача перед запуском соберёт обе части расширения. В Extension Development Host выполните одну из команд Anime Pets.
 
 ```sh
-pnpm watch             # Пересборка Extension Host и Webview при изменениях
-pnpm dev               # Отдельный браузерный preview интерфейса
-pnpm typecheck
-pnpm lint
-pnpm format
-pnpm format:check
-pnpm test              # Движок, протокол сохранения, целостность ассетов
-pnpm check             # TypeScript, ESLint, unit tests, production build
-pnpm test:ui           # Chrome: production Webview с CSP, drag, persistence, pause
-pnpm test:extension    # Настоящий VS Code: activation, panel, sidebar, diagnostics
-pnpm package           # Проверки, сборка и VSIX без node_modules
+npm run watch             # Пересборка Extension Host и Webview при изменениях
+npm run dev               # Отдельный браузерный preview интерфейса
+npm run typecheck
+npm run lint
+npm run format
+npm run format:check
+npm run test              # Движок, протокол сохранения, целостность ассетов
+npm run check             # TypeScript, ESLint, unit tests, production build
+npm run test:ui           # Chrome: production Webview с CSP, drag, persistence, pause
+npm run test:extension    # Настоящий VS Code: activation, panel, sidebar, diagnostics
+npm run package           # Проверки, сборка и VSIX без node_modules
 ```
 
-`pnpm test:ui` использует установленный Google Chrome. Для другого браузера измените `launchOptions.channel` в `playwright.config.ts`. `test:extension` по умолчанию использует `/Applications/Visual Studio Code.app/Contents/MacOS/Code`; на другой системе задайте `VSCODE_EXECUTABLE` — путь к исполняемому файлу VS Code. Smoke-тест запускает отдельный временный профиль, не изменяя рабочие настройки и расширения пользователя.
+`npm run test:ui` использует установленный Google Chrome. Для другого браузера измените `launchOptions.channel` в `playwright.config.ts`. `test:extension` по умолчанию использует `/Applications/Visual Studio Code.app/Contents/MacOS/Code`; на другой системе задайте `VSCODE_EXECUTABLE` — путь к исполняемому файлу VS Code. Smoke-тест запускает отдельный временный профиль, не изменяя рабочие настройки и расширения пользователя.
 
-Браузерный preview использует localStorage вместо Extension Host; сохранение файлов и диагностика редактора работают в VS Code. При `pnpm watch` после изменений кода Extension Host перезапустите отладку, после изменений Webview переоткройте сцену. Вызов `pnpm build` выполняется автоматически перед упаковкой.
+Браузерный preview использует localStorage вместо Extension Host; сохранение файлов и диагностика редактора работают в VS Code. При `npm run watch` после изменений кода Extension Host перезапустите отладку, после изменений Webview переоткройте сцену. Вызов `npm run build` выполняется автоматически перед упаковкой.
 
-Git hooks необязательны: после `git init` выполните `pnpm exec lefthook install`. Используется общий конфиг `@siberiacancode/lefthook`, форматирование переопределено на oxfmt.
+Git hooks необязательны: после `git init` выполните `npx lefthook install`. Используется общий конфиг `@siberiacancode/lefthook`, форматирование переопределено на oxfmt.
 
 ## Структура и решения
 
@@ -80,7 +79,7 @@ scripts/          Сборка, локальный preview и Extension Host smo
 2. Добавьте запись в `assets/catalog.json → characters`: уникальные `id`, `name`, `preview`, `frameWidth`, `frameHeight`, `footY` (нижняя точка стопы в кадре).
 3. Опишите пять `animations`: `idle`, `walk`, `run`, `sleep`, `happy`. Для каждой нужны относительные `spriteSheet`, `gif`, `frames`, `fps`, `loop`. Полоса горизонтальная, ширина равна `frameWidth × frames`, фон прозрачный. Текущий CSS предполагает минимум два кадра в полосе.
 4. Укажите `behavior.speed` (px/s при скорости 1×), веса состояний `weights`, `holdMin`/`holdMax` в секундах, массивы реплик `dialogue.click/save/errors/fixed/welcome`.
-5. Укажите происхождение и разрешения в ASSETS.md. Выполните `pnpm check`, проверьте все анимации в сцене.
+5. Укажите происхождение и разрешения в ASSETS.md. Выполните `npm run check`, проверьте все анимации в сцене.
 
 Никаких изменений движка, компонентов или протокола не требуется. `character.json` из архива хранится без изменений; рабочий каталог объединяет его метаданные с параметрами поведения и репликами.
 

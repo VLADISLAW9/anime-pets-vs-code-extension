@@ -5,7 +5,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@10.32.1",
+  "packageManager": "npm@11.9.0",
   "description": "Offline pixel anime companions for your editor and sidebar.",
   "license": "UNLICENSED",
   "categories": [
@@ -67,9 +67,9 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test": "node --import tsx --test src/**/*.test.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
-    "vscode:prepublish": "pnpm build",
-    "package": "pnpm check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.1.0.vsix",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "vscode:prepublish": "npm run build",
+    "package": "npm run check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.1.0.vsix",
     "test:ui": "playwright test",
     "test:extension": "node scripts/smoke.mjs"
   },
@@ -90,6 +90,9 @@
     "@types/vscode": "~1.96.0",
     "@vscode/vsce": "^3.7.0",
     "esbuild": "^0.27.0",
+    "eslint": "10.14.0",
+    "lefthook": "2.2.4",
+    "oxfmt": "0.78.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.3",
     "vite": "^7.0.0"

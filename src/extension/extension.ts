@@ -1,14 +1,22 @@
-import { randomBytes } from 'node:crypto';
-import * as vscode from 'vscode';
+import { randomBytes } from "node:crypto";
+import * as vscode from "vscode";
 
-import type { Reaction } from '../shared/catalog';
-import type { HostMessage } from '../shared/protocol';
+import type { ControlTab, HostMessage } from "../shared/protocol";
 
-import { applyMessage, clientMessageSchema, defaultState, stateSchema } from '../shared/protocol';
-import { renderWebview } from './html';
+import {
+  applyMessage,
+  clientMessageSchema,
+  controlTabs,
+  defaultState,
+  stateSchema,
+} from "../shared/protocol";
+import { renderWebview } from "./html";
 
-const STATE_KEY = 'animePets.state.v1';
+const STATE_KEY = "animePets.state.v1";
+type SurfaceKind = "panel" | "sidebar";
 interface Surface {
+  kind: SurfaceKind;
+  ready: boolean;
   webview: vscode.Webview;
   visible: () => boolean;
 }
@@ -19,13 +27,9 @@ export function activate(context: vscode.ExtensionContext) {
   let panel: vscode.WebviewPanel | undefined;
   let disposed = false;
   const surfaces = new Set<Surface>();
+  const pendingControls = new Map<SurfaceKind, ControlTab>();
   let writeQueue = Promise.resolve();
-  let lastActivity = Date.now();
-  let idle = false;
-  let idleTimer: ReturnType<typeof setTimeout>;
-  const cooldowns = new Map<string, number>();
-  let lastReaction = 0;
-  const output = vscode.window.createOutputChannel('Anime Pets');
+  const output = vscode.window.createOutputChannel("Anime Pets");
   context.subscriptions.push(output);
 
   function post(surface: Surface, message: HostMessage) {
@@ -37,45 +41,9 @@ export function activate(context: vscode.ExtensionContext) {
   function runtime() {
     for (const surface of surfaces)
       post(surface, {
-        type: 'runtime',
+        type: "runtime",
         active: surface.visible() && vscode.window.state.focused,
-        idle
       });
-  }
-  function reaction(event: Reaction) {
-    const now = Date.now();
-    if (
-      !state.settings.reactions ||
-      now - (cooldowns.get(event) ?? 0) < 15000 ||
-      now - lastReaction < 4000
-    )
-      return;
-    cooldowns.set(event, now);
-    lastReaction = now;
-    for (const surface of surfaces)
-      if (surface.visible() && vscode.window.state.focused)
-        post(surface, { type: 'reaction', event });
-  }
-  function scheduleIdle() {
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(
-      () => {
-        idle = true;
-        runtime();
-      },
-      Math.max(0, state.settings.idleSeconds * 1000 - (Date.now() - lastActivity))
-    );
-  }
-  function activity() {
-    const now = Date.now();
-    if (!idle && now - lastActivity < 1000) return;
-    lastActivity = now;
-    if (idle) {
-      idle = false;
-      runtime();
-      reaction('welcome');
-    }
-    scheduleIdle();
   }
   function openPanel() {
     if (panel) {
@@ -83,45 +51,66 @@ export function activate(context: vscode.ExtensionContext) {
       return;
     }
     panel = vscode.window.createWebviewPanel(
-      'animePets.panel',
-      'Anime Pets',
+      "animePets.panel",
+      "Anime Pets",
       vscode.ViewColumn.Beside,
       {
         enableScripts: true,
         retainContextWhenHidden: true,
-        localResourceRoots: resourceRoots(context)
-      }
+        localResourceRoots: resourceRoots(context),
+      },
     );
-    bind(panel.webview, () => panel?.visible ?? false, panel.onDidDispose);
+    bind(
+      panel.webview,
+      () => panel?.visible ?? false,
+      panel.onDidDispose,
+      "panel",
+    );
     const currentPanel = panel;
     context.subscriptions.push(
       currentPanel.onDidChangeViewState(runtime),
       currentPanel.onDidDispose(() => {
         panel = undefined;
       }),
-      currentPanel
+      currentPanel,
     );
   }
-  function bind(webview: vscode.Webview, visible: () => boolean, onDispose: vscode.Event<void>) {
-    const surface = { webview, visible };
+  function flushControls(surface: Surface) {
+    const tab = pendingControls.get(surface.kind);
+    if (!surface.ready || !tab) return;
+    pendingControls.delete(surface.kind);
+    post(surface, { type: "controls", tab });
+  }
+  async function showControls(kind: SurfaceKind, tab: ControlTab) {
+    pendingControls.set(kind, tab);
+    if (kind === "panel") openPanel();
+    else await vscode.commands.executeCommand("animePets.scene.focus");
+    for (const surface of surfaces)
+      if (surface.kind === kind) flushControls(surface);
+  }
+  function bind(
+    webview: vscode.Webview,
+    visible: () => boolean,
+    onDispose: vscode.Event<void>,
+    kind: SurfaceKind,
+  ) {
+    const surface: Surface = { webview, visible, kind, ready: false };
     surfaces.add(surface);
     const listener = webview.onDidReceiveMessage((raw: unknown) => {
       const parsed = clientMessageSchema.safeParse(raw);
       if (!parsed.success) {
-        output.appendLine('Rejected an invalid webview message.');
+        output.appendLine("Rejected an invalid webview message.");
         return;
       }
       const message = parsed.data;
-      if (message.type === 'ready') {
-        post(surface, { type: 'state', state, revision });
+      if (message.type === "ready") {
+        post(surface, { type: "state", state, revision });
         runtime();
+        surface.ready = true;
+        flushControls(surface);
         return;
       }
-      if (message.type === 'activity') {
-        activity();
-        return;
-      }
-      if (message.type === 'openPanel') {
+      if (message.type === "openPanel") {
         openPanel();
         return;
       }
@@ -134,14 +123,13 @@ export function activate(context: vscode.ExtensionContext) {
           await context.globalState.update(STATE_KEY, next);
           state = next;
           revision++;
-          broadcast({ type: 'state', state, revision });
-          if (message.type === 'settings') scheduleIdle();
+          broadcast({ type: "state", state, revision });
         })
         .catch((error: unknown) => {
           output.appendLine(String(error));
           post(surface, {
-            type: 'error',
-            message: 'Не удалось сохранить настройки. Повторите действие.'
+            type: "error",
+            message: "Не удалось сохранить настройки. Повторите действие.",
           });
         });
     });
@@ -154,79 +142,58 @@ export function activate(context: vscode.ExtensionContext) {
   }
   const provider: vscode.WebviewViewProvider = {
     resolveWebviewView(view) {
-      view.webview.options = { enableScripts: true, localResourceRoots: resourceRoots(context) };
-      bind(view.webview, () => view.visible, view.onDidDispose);
+      view.webview.options = {
+        enableScripts: true,
+        localResourceRoots: resourceRoots(context),
+      };
+      bind(view.webview, () => view.visible, view.onDidDispose, "sidebar");
       context.subscriptions.push(view.onDidChangeVisibility(runtime));
-    }
+    },
   };
-  // Count diagnostics across all resources, rather than only the currently active editor.
-  const errorCounts = new Map<string, number>();
-  const countErrors = (diagnostics: readonly vscode.Diagnostic[]) =>
-    diagnostics.filter((d) => d.severity === vscode.DiagnosticSeverity.Error).length;
-  for (const [uri, diagnostics] of vscode.languages.getDiagnostics())
-    errorCounts.set(uri.toString(), countErrors(diagnostics));
-  let diagnosticsTimer: ReturnType<typeof setTimeout> | undefined;
-  let previousErrors = [...errorCounts.values()].reduce((sum, count) => sum + count, 0);
+  for (const tab of controlTabs) {
+    for (const kind of ["sidebar", "panel"] as const) {
+      context.subscriptions.push(
+        vscode.commands.registerCommand(`animePets.${kind}.${tab}`, () =>
+          showControls(kind, tab),
+        ),
+      );
+    }
+  }
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('animePets.scene', provider, {
-      webviewOptions: { retainContextWhenHidden: true }
+    vscode.window.registerWebviewViewProvider("animePets.scene", provider, {
+      webviewOptions: { retainContextWhenHidden: true },
     }),
-    vscode.commands.registerCommand('animePets.open', openPanel),
-    vscode.commands.registerCommand('animePets.sidebar', () =>
-      vscode.commands.executeCommand('animePets.scene.focus')
+    vscode.commands.registerCommand("animePets.open", openPanel),
+    vscode.commands.registerCommand("animePets.sidebar", () =>
+      vscode.commands.executeCommand("animePets.scene.focus"),
     ),
-    vscode.workspace.onDidSaveTextDocument(() => {
-      activity();
-      reaction('save');
-    }),
-    vscode.workspace.onDidChangeTextDocument(activity),
-    vscode.window.onDidChangeTextEditorSelection(activity),
-    vscode.window.onDidChangeActiveTextEditor(activity),
-    vscode.window.onDidChangeWindowState((windowState) => {
-      if (windowState.focused) activity();
-      runtime();
-    }),
-    vscode.languages.onDidChangeDiagnostics((event) => {
-      for (const uri of event.uris) {
-        const count = countErrors(vscode.languages.getDiagnostics(uri));
-        if (count) errorCounts.set(uri.toString(), count);
-        else errorCounts.delete(uri.toString());
-      }
-      clearTimeout(diagnosticsTimer);
-      diagnosticsTimer = setTimeout(() => {
-        const total = [...errorCounts.values()].reduce((sum, count) => sum + count, 0);
-        if (total > previousErrors) reaction('errors');
-        else if (total < previousErrors) reaction('fixed');
-        previousErrors = total;
-      }, 750);
-    }),
+    vscode.window.onDidChangeWindowState(runtime),
     {
       dispose() {
         disposed = true;
-        clearTimeout(idleTimer);
-        clearTimeout(diagnosticsTimer);
         panel?.dispose();
         surfaces.clear();
-      }
-    }
+      },
+    },
   );
-  scheduleIdle();
 }
 function resourceRoots(context: vscode.ExtensionContext) {
   return [
-    vscode.Uri.joinPath(context.extensionUri, 'dist', 'webview'),
-    vscode.Uri.joinPath(context.extensionUri, 'assets')
+    vscode.Uri.joinPath(context.extensionUri, "dist", "webview"),
+    vscode.Uri.joinPath(context.extensionUri, "assets"),
   ];
 }
 function html(webview: vscode.Webview, context: vscode.ExtensionContext) {
-  const nonce = randomBytes(24).toString('base64');
+  const nonce = randomBytes(24).toString("base64");
   const resource = (...segments: string[]) =>
-    webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, ...segments)).toString();
+    webview
+      .asWebviewUri(vscode.Uri.joinPath(context.extensionUri, ...segments))
+      .toString();
   return renderWebview({
     cspSource: webview.cspSource,
-    script: resource('dist', 'webview', 'app.js'),
-    style: resource('dist', 'webview', 'index.css'),
-    assets: resource('assets'),
-    nonce
+    script: resource("dist", "webview", "app.js"),
+    style: resource("dist", "webview", "index.css"),
+    assets: resource("assets"),
+    nonce,
   });
 }

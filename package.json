@@ -3,7 +3,7 @@
   "name": "anime-pets",
   "displayName": "Anime Pets",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "packageManager": "npm@11.9.0",
   "description": "Offline pixel anime companions for your editor and sidebar.",
@@ -36,6 +36,30 @@
         "command": "animePets.sidebar",
         "title": "Show Sidebar",
         "category": "Anime Pets"
+      },
+      {
+        "command": "animePets.sidebar.characters",
+        "title": "Добавить персонажа",
+        "category": "Anime Pets",
+        "icon": "$(add)"
+      },
+      {
+        "command": "animePets.panel.characters",
+        "title": "Добавить персонажа",
+        "category": "Anime Pets",
+        "icon": "$(add)"
+      },
+      {
+        "command": "animePets.sidebar.backgrounds",
+        "title": "Окружение",
+        "category": "Anime Pets",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "animePets.panel.backgrounds",
+        "title": "Окружение",
+        "category": "Anime Pets",
+        "icon": "$(file-media)"
       }
     ],
     "viewsContainers": {
@@ -55,6 +79,45 @@
           "name": "Companions"
         }
       ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "animePets.sidebar.characters",
+          "when": "view == animePets.scene",
+          "group": "navigation@1"
+        },
+        {
+          "command": "animePets.sidebar.backgrounds",
+          "when": "view == animePets.scene",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "animePets.panel.characters",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@1"
+        },
+        {
+          "command": "animePets.panel.backgrounds",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "animePets.panel.characters",
+          "when": "false"
+        },
+        {
+          "command": "animePets.panel.backgrounds",
+          "when": "false"
+        }
+      ]
+    },
+    "configurationDefaults": {
+      "workbench.view.alwaysShowHeaderActions": true
     }
   },
   "scripts": {
@@ -69,9 +132,10 @@
     "test": "node --import tsx --test src/**/*.test.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "vscode:prepublish": "npm run build",
-    "package": "npm run check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.1.0.vsix",
+    "package": "npm run check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.1.1.vsix",
     "test:ui": "playwright test",
-    "test:extension": "node scripts/smoke.mjs"
+    "test:extension": "node scripts/smoke.mjs",
+    "test:native-ui": "node scripts/native-ui.mjs"
   },
   "dependencies": {
     "@siberiacancode/reactuse": "^1.0.22",

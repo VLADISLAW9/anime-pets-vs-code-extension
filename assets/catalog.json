@@ -7,42 +7,42 @@
       "frameHeight": 64,
       "animations": {
         "idle": {
-          "gif": "characters/naruto/idle.gif",
-          "spriteSheet": "characters/naruto/idle.png",
+          "gif": "characters/naruto-v2/idle.gif",
+          "spriteSheet": "characters/naruto-v2/idle.png",
           "frames": 4,
           "fps": 4,
           "loop": true
         },
         "walk": {
-          "gif": "characters/naruto/walk.gif",
-          "spriteSheet": "characters/naruto/walk.png",
+          "gif": "characters/naruto-v2/walk.gif",
+          "spriteSheet": "characters/naruto-v2/walk.png",
           "frames": 4,
           "fps": 8,
           "loop": true
         },
         "run": {
-          "gif": "characters/naruto/run.gif",
-          "spriteSheet": "characters/naruto/run.png",
+          "gif": "characters/naruto-v2/run.gif",
+          "spriteSheet": "characters/naruto-v2/run.png",
           "frames": 4,
           "fps": 10,
           "loop": true
         },
         "sleep": {
-          "gif": "characters/naruto/sleep.gif",
-          "spriteSheet": "characters/naruto/sleep.png",
+          "gif": "characters/naruto-v2/sleep.gif",
+          "spriteSheet": "characters/naruto-v2/sleep.png",
           "frames": 4,
           "fps": 3,
           "loop": true
         },
         "happy": {
-          "gif": "characters/naruto/happy.gif",
-          "spriteSheet": "characters/naruto/happy.png",
+          "gif": "characters/naruto-v2/happy.gif",
+          "spriteSheet": "characters/naruto-v2/happy.png",
           "frames": 4,
           "fps": 6,
           "loop": true
         }
       },
-      "preview": "characters/naruto/preview.png",
+      "preview": "characters/naruto-v2/preview.png",
       "footY": 60,
       "behavior": {
         "speed": 42,
@@ -55,13 +55,6 @@
         },
         "holdMin": 2,
         "holdMax": 6
-      },
-      "dialogue": {
-        "click": ["Даттебаё!", "Я стану Хокаге!"],
-        "save": ["Ещё одна миссия выполнена!"],
-        "errors": ["Не сдавайся, мы справимся!"],
-        "fixed": ["Вот это сила команды!"],
-        "welcome": ["С возвращением! Продолжим тренировку?"]
       }
     },
     {
@@ -71,42 +64,42 @@
       "frameHeight": 64,
       "animations": {
         "idle": {
-          "gif": "characters/gojo/idle.gif",
-          "spriteSheet": "characters/gojo/idle.png",
+          "gif": "characters/gojo-v2/idle.gif",
+          "spriteSheet": "characters/gojo-v2/idle.png",
           "frames": 4,
           "fps": 4,
           "loop": true
         },
         "walk": {
-          "gif": "characters/gojo/walk.gif",
-          "spriteSheet": "characters/gojo/walk.png",
+          "gif": "characters/gojo-v2/walk.gif",
+          "spriteSheet": "characters/gojo-v2/walk.png",
           "frames": 4,
           "fps": 8,
           "loop": true
         },
         "run": {
-          "gif": "characters/gojo/run.gif",
-          "spriteSheet": "characters/gojo/run.png",
+          "gif": "characters/gojo-v2/run.gif",
+          "spriteSheet": "characters/gojo-v2/run.png",
           "frames": 4,
           "fps": 10,
           "loop": true
         },
         "sleep": {
-          "gif": "characters/gojo/sleep.gif",
-          "spriteSheet": "characters/gojo/sleep.png",
+          "gif": "characters/gojo-v2/sleep.gif",
+          "spriteSheet": "characters/gojo-v2/sleep.png",
           "frames": 4,
           "fps": 3,
           "loop": true
         },
         "happy": {
-          "gif": "characters/gojo/happy.gif",
-          "spriteSheet": "characters/gojo/happy.png",
+          "gif": "characters/gojo-v2/happy.gif",
+          "spriteSheet": "characters/gojo-v2/happy.png",
           "frames": 4,
           "fps": 6,
           "loop": true
         }
       },
-      "preview": "characters/gojo/preview.png",
+      "preview": "characters/gojo-v2/preview.png",
       "footY": 60,
       "behavior": {
         "speed": 30,
@@ -119,13 +112,6 @@
         },
         "holdMin": 2,
         "holdMax": 6
-      },
-      "dialogue": {
-        "click": ["Я же сильнейший.", "Всё под контролем."],
-        "save": ["Безупречная техника."],
-        "errors": ["Разберём эту бесконечность по частям."],
-        "fixed": ["Теперь всё идеально."],
-        "welcome": ["Ну что, продолжим?"]
       }
     },
     {
@@ -135,42 +121,42 @@
       "frameHeight": 64,
       "animations": {
         "idle": {
-          "gif": "characters/luffy/idle.gif",
-          "spriteSheet": "characters/luffy/idle.png",
+          "gif": "characters/luffy-v2/idle.gif",
+          "spriteSheet": "characters/luffy-v2/idle.png",
           "frames": 4,
           "fps": 4,
           "loop": true
         },
         "walk": {
-          "gif": "characters/luffy/walk.gif",
-          "spriteSheet": "characters/luffy/walk.png",
+          "gif": "characters/luffy-v2/walk.gif",
+          "spriteSheet": "characters/luffy-v2/walk.png",
           "frames": 4,
           "fps": 8,
           "loop": true
         },
         "run": {
-          "gif": "characters/luffy/run.gif",
-          "spriteSheet": "characters/luffy/run.png",
+          "gif": "characters/luffy-v2/run.gif",
+          "spriteSheet": "characters/luffy-v2/run.png",
           "frames": 4,
           "fps": 10,
           "loop": true
         },
         "sleep": {
-          "gif": "characters/luffy/sleep.gif",
-          "spriteSheet": "characters/luffy/sleep.png",
+          "gif": "characters/luffy-v2/sleep.gif",
+          "spriteSheet": "characters/luffy-v2/sleep.png",
           "frames": 4,
           "fps": 3,
           "loop": true
         },
         "happy": {
-          "gif": "characters/luffy/happy.gif",
-          "spriteSheet": "characters/luffy/happy.png",
+          "gif": "characters/luffy-v2/happy.gif",
+          "spriteSheet": "characters/luffy-v2/happy.png",
           "frames": 4,
           "fps": 6,
           "loop": true
         }
       },
-      "preview": "characters/luffy/preview.png",
+      "preview": "characters/luffy-v2/preview.png",
       "footY": 60,
       "behavior": {
         "speed": 48,
@@ -183,13 +169,6 @@
         },
         "holdMin": 2,
         "holdMax": 6
-      },
-      "dialogue": {
-        "click": ["Я стану королём пиратов!", "После работы — мясо!"],
-        "save": ["Полный вперёд!"],
-        "errors": ["Команда, мы справимся!"],
-        "fixed": ["Победа! Пора праздновать!"],
-        "welcome": ["Ты вернулся! Вперёд, к приключениям!"]
       }
     }
   ],
@@ -197,7 +176,7 @@
     {
       "id": "japanese-room",
       "name": "Японская комната",
-      "image": "backgrounds/japanese-room.png",
+      "image": "backgrounds/japanese-room-v2.png",
       "width": 1672,
       "height": 941,
       "groundY": 820
@@ -205,7 +184,7 @@
     {
       "id": "sakura-park",
       "name": "Парк с сакурой",
-      "image": "backgrounds/sakura-park.png",
+      "image": "backgrounds/sakura-park-v2.png",
       "width": 1672,
       "height": 941,
       "groundY": 825
@@ -213,7 +192,7 @@
     {
       "id": "night-tokyo",
       "name": "Ночной Токио",
-      "image": "backgrounds/night-tokyo.png",
+      "image": "backgrounds/night-tokyo-v2.png",
       "width": 1672,
       "height": 941,
       "groundY": 830

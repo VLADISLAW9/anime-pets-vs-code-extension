@@ -170,6 +170,63 @@
         "holdMin": 2,
         "holdMax": 6
       }
+    },
+    {
+      "id": "chainsaw-man",
+      "name": "Chainsaw Man",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/chainsaw-man/idle.gif",
+          "spriteSheet": "characters/chainsaw-man/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/chainsaw-man/walk.gif",
+          "spriteSheet": "characters/chainsaw-man/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/chainsaw-man/run.gif",
+          "spriteSheet": "characters/chainsaw-man/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/chainsaw-man/sleep.gif",
+          "spriteSheet": "characters/chainsaw-man/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/chainsaw-man/happy.gif",
+          "spriteSheet": "characters/chainsaw-man/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "preview": "characters/chainsaw-man/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 46,
+        "weights": {
+          "idle": 3,
+          "walk": 5,
+          "run": 3,
+          "sleep": 1,
+          "happy": 1
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      }
     }
   ],
   "backgrounds": [
@@ -196,6 +253,30 @@
       "width": 1672,
       "height": 941,
       "groundY": 830
+    },
+    {
+      "id": "thousand-sunny",
+      "name": "Палуба Thousand Sunny",
+      "image": "backgrounds/thousand-sunny.png",
+      "width": 1672,
+      "height": 941,
+      "groundY": 825
+    },
+    {
+      "id": "snowy-onsen",
+      "name": "Заснеженный онсэн",
+      "image": "backgrounds/snowy-onsen.png",
+      "width": 1672,
+      "height": 941,
+      "groundY": 825
+    },
+    {
+      "id": "summer-festival",
+      "name": "Летний фестиваль",
+      "image": "backgrounds/summer-festival.png",
+      "width": 1672,
+      "height": 941,
+      "groundY": 825
     }
   ]
 }

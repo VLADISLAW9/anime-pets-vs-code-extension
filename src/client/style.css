@@ -3,67 +3,33 @@
   font-family: var(--vscode-font-family, system-ui, sans-serif);
   font-size: var(--vscode-font-size, 13px);
   color: var(--vscode-foreground, #d6dae5);
-  background: var(--vscode-sideBar-background, #20232c);
+  background: var(--vscode-editor-background, #191c24);
 }
 * {
   box-sizing: border-box;
 }
-body {
+html,
+body,
+#root,
+main {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   margin: 0;
   padding: 0;
-}
-button,
-input,
-select {
-  font: inherit;
+  overflow: hidden;
 }
 button {
-  color: var(--vscode-button-secondaryForeground, #e0e5ef);
-  background: var(--vscode-button-secondaryBackground, #343a49);
-  border: 1px solid transparent;
-  border-radius: 3px;
-  padding: 5px 8px;
-  cursor: pointer;
-}
-button:hover {
-  background: var(--vscode-button-secondaryHoverBackground, #454d60);
-}
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-button[aria-expanded="true"],
-button[aria-pressed="true"] {
-  border-color: var(--vscode-focusBorder, #95baff);
+  font: inherit;
+  color: inherit;
 }
 :focus-visible {
   outline: 2px solid var(--vscode-focusBorder, #95baff);
-  outline-offset: 2px;
-}
-[hidden] {
-  display: none !important;
-}
-main {
-  width: 100%;
-}
-.preview-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 6px 8px;
-}
-.preview-toolbar button {
-  display: grid;
-  place-items: center;
-  padding: 4px;
-  background: transparent;
-}
-.muted {
-  color: var(--vscode-descriptionForeground, #adb4c4);
+  outline-offset: -2px;
 }
 .scene {
-  height: clamp(200px, 65vh, 640px);
-  min-height: 200px;
+  height: 100%;
+  min-height: 0;
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -71,6 +37,8 @@ main {
   background: var(--vscode-editor-background, #191c24);
 }
 .background {
+  max-width: none;
+  max-height: none;
   position: absolute;
   pointer-events: none;
   image-rendering: pixelated;
@@ -120,27 +88,6 @@ main {
 .scene[data-paused="true"] .sprite {
   animation-play-state: paused;
 }
-.pet-name {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--vscode-editorWidget-background, #20232c);
-  color: var(--vscode-foreground, white);
-  padding: 2px 5px;
-  border-radius: 3px;
-  font-size: 11px;
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0;
-}
-.pet:hover .pet-name,
-.pet:focus-visible .pet-name {
-  opacity: 1;
-}
-
 .scene-status {
   position: absolute;
   top: 8px;
@@ -150,103 +97,7 @@ main {
   border-radius: 3px;
   font-size: 11px;
 }
-.empty-scene {
-  position: absolute;
-  inset: 20px 10px auto;
-  text-align: center;
-  color: white;
-  text-shadow: 0 1px 3px black;
-}
-.controls {
-  padding: 12px;
-  border-top: 1px solid var(--vscode-panel-border, #343948);
-}
-.catalog {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: 8px;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 0;
-  padding: 10px;
-  background: var(--vscode-editorWidget-background, #282d38);
-  border-radius: 4px;
-}
-.preview {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.card strong {
-  font-size: 12px;
-}
-.backgrounds .card {
-  padding: 5px;
-}
-.backgrounds img {
-  width: 100%;
-  aspect-ratio: 16/9;
-  object-fit: cover;
-  image-rendering: pixelated;
-}
-.no-background {
-  font-size: 32px;
-}
-h2 {
-  font-size: 13px;
-  font-weight: 600;
-  margin: 18px 0 8px;
-}
-.roster {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.roster li {
-  display: flex;
-  gap: 8px;
-}
-input,
-select {
-  min-width: 0;
-  width: 100%;
-  padding: 5px;
-  color: var(--vscode-input-foreground, #eee);
-  background: var(--vscode-input-background, #343a49);
-  border: 1px solid var(--vscode-input-border, transparent);
-  border-radius: 2px;
-}
-.muted {
-  line-height: 1.5;
-  font-size: 12px;
-  margin: 0;
-}
-.error {
-  padding: 8px 12px;
-  color: var(--vscode-errorForeground, #ffaaaa);
-}
-.error button {
-  margin-left: 8px;
-}
-@media (max-width: 420px) {
-  .scene {
-    height: 220px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pet-name {
-    transition: none;
-  }
-}
 
-/* Keep body motion separate from sprite direction and horizontal movement. */
 .pet-art {
   position: relative;
   display: block;

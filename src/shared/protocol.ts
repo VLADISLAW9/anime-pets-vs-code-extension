@@ -28,8 +28,6 @@ export const stateSchema = z.object({
     .refine((pets) => new Set(pets.map((pet) => pet.id)).size === pets.length)
     .default([]),
 });
-export const controlTabs = ["characters", "backgrounds"] as const;
-export type ControlTab = (typeof controlTabs)[number];
 export type Settings = z.infer<typeof settingsSchema>;
 export type Pet = z.infer<typeof petSchema>;
 export type State = z.infer<typeof stateSchema>;
@@ -39,7 +37,7 @@ export const defaultState = (): State =>
   });
 export const clientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
-  z.object({ type: z.literal("openPanel") }),
+  z.object({ type: z.literal("clear") }),
   z.object({ type: z.literal("add"), pet: petSchema }),
   z.object({ type: z.literal("remove"), id: z.string() }),
   z.object({
@@ -56,14 +54,12 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
 export const hostMessageSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("controls"), tab: z.enum(controlTabs) }),
   z.object({
     type: z.literal("state"),
     state: stateSchema,
     revision: z.number(),
   }),
   z.object({ type: z.literal("runtime"), active: z.boolean() }),
-  z.object({ type: z.literal("error"), message: z.string() }),
 ]);
 export type HostMessage = z.infer<typeof hostMessageSchema>;
 export function applyMessage(state: State, message: ClientMessage): State {
@@ -73,6 +69,8 @@ export function applyMessage(state: State, message: ClientMessage): State {
         state.pets.some((p) => p.id === message.pet.id)
         ? state
         : { ...state, pets: [...state.pets, message.pet] };
+    case "clear":
+      return { ...state, pets: [] };
     case "remove":
       return { ...state, pets: state.pets.filter((p) => p.id !== message.id) };
     case "rename":
@@ -92,7 +90,6 @@ export function applyMessage(state: State, message: ClientMessage): State {
     case "settings":
       return { ...state, settings: { ...state.settings, ...message.patch } };
     case "ready":
-    case "openPanel":
       return state;
   }
 }

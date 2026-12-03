@@ -82,10 +82,9 @@ try {
     .flatMap((context) => context.pages())
     .find((page) => page.url().includes("workbench.html"));
   expect(page).toBeTruthy();
-  const header = page
-    .locator(".pane-header")
-    .filter({ hasText: "Anime Pets: Companions" });
+  const header = page.locator(".pane-header").filter({ hasText: "Anime Pets" });
   await expect(header).toBeVisible();
+  await expect(header).toHaveText("Anime Pets");
   // Move both pointer and focus outside the sidebar: title actions must remain visible.
   await page.mouse.click(800, 200);
   await page.mouse.move(900, 300);
@@ -102,38 +101,165 @@ try {
   await expect(environment).toBeVisible();
   await mkdir("test-results", { recursive: true });
   await page.screenshot({ path: "test-results/native-sidebar-buttons.png" });
-  await add.click();
   let scene;
   await expect
     .poll(async () => {
-      for (const frame of page.frames()) {
-        if ((await frame.locator(".catalog .card").count()) === 3) {
+      for (const frame of page.frames())
+        if (await frame.locator(".scene").count()) {
           scene = frame;
           return true;
         }
-      }
       return false;
     })
     .toBe(true);
-  await scene
-    .locator(".catalog .card")
-    .nth(1)
-    .getByRole("button", { name: "Добавить", exact: true })
-    .click();
+  const assertFit = async () => {
+    expect(
+      await scene.evaluate(() => {
+        const rect = document.querySelector(".scene").getBoundingClientRect();
+        return {
+          x: rect.x,
+          y: rect.y,
+          width: rect.width,
+          height: rect.height,
+          scrollWidth: document.documentElement.scrollWidth,
+          scrollHeight: document.documentElement.scrollHeight,
+          viewportWidth: innerWidth,
+          viewportHeight: innerHeight,
+        };
+      }),
+    ).toEqual(expect.objectContaining({ x: 0, y: 0 }));
+    expect(
+      await scene.evaluate(() => {
+        const rect = document.querySelector(".scene").getBoundingClientRect();
+        return (
+          rect.width === innerWidth &&
+          rect.height === innerHeight &&
+          document.documentElement.scrollHeight === innerHeight &&
+          document.documentElement.scrollWidth === innerWidth
+        );
+      }),
+    ).toBe(true);
+    expect(
+      await scene.evaluate(() => {
+        const image = document.querySelector(".background");
+        if (!image) return true;
+        const sceneRect = document
+          .querySelector(".scene")
+          .getBoundingClientRect();
+        const imageRect = image.getBoundingClientRect();
+        return (
+          imageRect.left <= sceneRect.left + 1 &&
+          imageRect.top <= sceneRect.top + 1 &&
+          imageRect.right >= sceneRect.right - 1 &&
+          imageRect.bottom >= sceneRect.bottom - 1
+        );
+      }),
+    ).toBe(true);
+    await expect(
+      scene.locator(".controls, .catalog, input, select"),
+    ).toHaveCount(0);
+  };
+  await assertFit();
+  const picker = page.locator(".quick-input-widget");
+  const choose = async (label, closes = true) => {
+    await picker.locator("input").fill(label);
+    await picker.locator("input").press("Enter");
+    if (closes) await expect(picker).toBeHidden();
+  };
+  await add.click();
+  await expect(picker).toBeVisible();
+  await expect(
+    picker.locator(".quick-input-list .monaco-list-row"),
+  ).toHaveCount(3);
+  await page.screenshot({ path: "test-results/native-character-picker.png" });
+  await page.keyboard.press("Escape");
+  await expect(scene.locator(".pet")).toHaveCount(1);
+  await add.click();
+  await choose("Gojo");
   await expect(scene.locator(".pet")).toHaveCount(2);
   await environment.click();
-  await scene
-    .getByRole("button", { name: "Ночной Токио", exact: true })
-    .click();
+  await expect(picker).toBeVisible();
+  await expect(
+    picker.locator(".quick-input-list .monaco-list-row"),
+  ).toHaveCount(4);
+  await page.screenshot({ path: "test-results/native-background-picker.png" });
+  await page.keyboard.press("Escape");
   await expect(scene.locator(".background")).toHaveAttribute(
     "src",
-    /night-tokyo/,
+    /japanese-room/,
   );
-  await environment.click();
+  for (const [label, id] of [
+    ["Парк с сакурой", "sakura-park"],
+    ["Ночной Токио", "night-tokyo"],
+    ["Без фона", "none"],
+    ["Японская комната", "japanese-room"],
+  ]) {
+    await environment.click();
+    await choose(label);
+    await expect(scene.locator(".scene")).toHaveAttribute(
+      "data-background",
+      id,
+    );
+    await assertFit();
+  }
+  const remove = header.getByRole("button", {
+    name: "Удалить персонажа",
+    exact: true,
+  });
+  await remove.click();
+  await choose("Gojo");
+  await expect(scene.locator(".pet")).toHaveCount(1);
+  await add.click();
+  await choose("Luffy");
+  await expect(scene.locator(".pet")).toHaveCount(2);
+  // Renaming uses the native Command Palette, Quick Pick and input box.
+  await page.keyboard.press(
+    process.platform === "darwin" ? "Meta+Shift+P" : "Control+Shift+P",
+  );
+  await choose(">Anime Pets: Переименовать персонажа", false);
+  await expect(picker).toBeVisible();
+  await choose("Luffy", false);
+  await expect(picker.locator(".quick-input-title")).toHaveText(
+    "Имя персонажа",
+  );
+  await choose("Captain");
+  await expect(scene.locator('.pet[aria-label^="Captain:"]')).toHaveCount(1);
   await page.mouse.click(800, 200);
   await page.mouse.move(900, 300);
   await expect(add).toBeVisible();
-  await page.screenshot({ path: "test-results/native-sidebar-added-pet.png" });
+  await assertFit();
+  const random = header.getByRole("button", {
+    name: "Добавить случайного персонажа",
+    exact: true,
+  });
+  const clear = header.getByRole("button", {
+    name: "Удалить всех персонажей",
+    exact: true,
+  });
+  await expect(random).toBeVisible();
+  await expect(clear).toBeVisible();
+  await expect(random).toHaveClass(/codicon-question/);
+  expect(
+    await random.evaluate((node) => getComputedStyle(node, "::before").content),
+  ).not.toBe("none");
+  await random.click();
+  await expect(scene.locator(".pet")).toHaveCount(3);
+  await expect(picker).toBeHidden();
+  const species = await scene
+    .locator(".pet")
+    .last()
+    .getAttribute("data-species");
+  expect(["naruto", "gojo", "luffy"]).toContain(species);
+  await clear.click();
+  await expect(scene.locator(".pet")).toHaveCount(0);
+  await expect(scene.locator(".empty-scene")).toHaveCount(0);
+  await expect(scene.locator(".scene")).toHaveAttribute(
+    "data-background",
+    "japanese-room",
+  );
+  await random.click();
+  await expect(scene.locator(".pet")).toHaveCount(1);
+  await page.screenshot({ path: "test-results/native-sidebar-full-scene.png" });
   process.stdout.write("ANIME_PETS_NATIVE_UI_PASSED\n");
 } finally {
   await writeFile(signal, "done");

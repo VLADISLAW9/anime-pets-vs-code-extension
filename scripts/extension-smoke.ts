@@ -33,7 +33,6 @@ export async function run() {
     for (const tab of ["characters", "backgrounds"]) {
       const command = `animePets.${kind}.${tab}`;
       assert.ok(commands.includes(command));
-      await vscode.commands.executeCommand(command);
     }
   await vscode.commands.executeCommand("animePets.open");
   await vscode.commands.executeCommand("workbench.action.closeActiveEditor");

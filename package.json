@@ -3,7 +3,7 @@
   "name": "anime-pets",
   "displayName": "Anime Pets",
   "type": "module",
-  "version": "0.1.1",
+  "version": "0.1.6",
   "private": true,
   "packageManager": "npm@11.9.0",
   "description": "Offline pixel anime companions for your editor and sidebar.",
@@ -60,6 +60,29 @@
         "title": "Окружение",
         "category": "Anime Pets",
         "icon": "$(file-media)"
+      },
+      {
+        "command": "animePets.remove",
+        "title": "Удалить персонажа",
+        "category": "Anime Pets",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "animePets.rename",
+        "title": "Переименовать персонажа",
+        "category": "Anime Pets"
+      },
+      {
+        "command": "animePets.random",
+        "title": "Добавить случайного персонажа",
+        "category": "Anime Pets",
+        "icon": "$(question)"
+      },
+      {
+        "command": "animePets.clear",
+        "title": "Удалить всех персонажей",
+        "category": "Anime Pets",
+        "icon": "$(clear-all)"
       }
     ],
     "viewsContainers": {
@@ -76,7 +99,8 @@
         {
           "type": "webview",
           "id": "animePets.scene",
-          "name": "Companions"
+          "name": "Anime Pets",
+          "contextualTitle": "Anime Pets"
         }
       ]
     },
@@ -90,7 +114,22 @@
         {
           "command": "animePets.sidebar.backgrounds",
           "when": "view == animePets.scene",
+          "group": "navigation@3"
+        },
+        {
+          "command": "animePets.remove",
+          "when": "view == animePets.scene",
+          "group": "navigation@4"
+        },
+        {
+          "command": "animePets.random",
+          "when": "view == animePets.scene",
           "group": "navigation@2"
+        },
+        {
+          "command": "animePets.clear",
+          "when": "view == animePets.scene",
+          "group": "navigation@5"
         }
       ],
       "editor/title": [
@@ -102,7 +141,22 @@
         {
           "command": "animePets.panel.backgrounds",
           "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@3"
+        },
+        {
+          "command": "animePets.remove",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@4"
+        },
+        {
+          "command": "animePets.random",
+          "when": "activeWebviewPanelId == animePets.panel",
           "group": "navigation@2"
+        },
+        {
+          "command": "animePets.clear",
+          "when": "activeWebviewPanelId == animePets.panel",
+          "group": "navigation@5"
         }
       ],
       "commandPalette": [
@@ -132,7 +186,7 @@
     "test": "node --import tsx --test src/**/*.test.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "vscode:prepublish": "npm run build",
-    "package": "npm run check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.1.1.vsix",
+    "package": "npm run check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.1.6.vsix",
     "test:ui": "playwright test",
     "test:extension": "node scripts/smoke.mjs",
     "test:native-ui": "node scripts/native-ui.mjs"

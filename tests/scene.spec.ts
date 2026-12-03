@@ -1,6 +1,35 @@
+import type { Page } from "@playwright/test";
+
 import { expect, test } from "@playwright/test";
 
-test("catalog, backgrounds, rename, drag and persistent settings work with production CSP", async ({
+import type { State } from "../src/shared/protocol";
+
+import catalog from "../assets/catalog.json" with { type: "json" };
+
+function sceneState(count = 1, background = "japanese-room"): State {
+  const species = ["naruto", "gojo", "luffy", "chainsaw-man"];
+  const names = ["Naruto", "Gojo", "Luffy", "Chainsaw Man"];
+  return {
+    version: 1,
+    settings: { background },
+    pets: Array.from({ length: count }, (_, index) => ({
+      id: `pet-${index}`,
+      species: species[index % species.length],
+      name: names[index % species.length],
+      x: (index + 1) / (count + 1),
+    })),
+  };
+}
+async function openScene(page: Page, state: State) {
+  await page.addInitScript((state) => {
+    if (!localStorage.getItem("anime-pets-preview"))
+      localStorage.setItem("anime-pets-preview", JSON.stringify(state));
+  }, state);
+  await page.goto("/");
+  await expect(page.locator(".pet")).toHaveCount(state.pets.length);
+}
+
+test("scene preserves drag positions and renders without custom controls", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -8,24 +37,21 @@ test("catalog, backgrounds, rename, drag and persistent settings work with produ
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  await page.goto("/");
-  await expect(page.locator(".pet")).toHaveCount(1);
-  await page.getByRole("button", { name: "Персонажи", exact: true }).click();
-  const cards = page.locator(".catalog .card");
-  await expect(cards).toHaveCount(3);
-  await cards.nth(1).getByRole("button", { name: "Добавить" }).click();
-  await cards.nth(2).getByRole("button", { name: "Добавить" }).click();
-  await expect(page.locator(".pet")).toHaveCount(3);
-  await page
-    .getByRole("textbox", { name: "Имя Naruto", exact: true })
-    .fill("Коноха");
-  await page
-    .getByRole("textbox", { name: "Имя Naruto", exact: true })
-    .press("Enter");
+  await openScene(page, sceneState(4, "night-tokyo"));
+  await expect(
+    page.locator("header, nav, .controls, .catalog, input, select"),
+  ).toHaveCount(0);
+  const chainsaw = page.locator(".pet").last();
+  await expect(chainsaw).toHaveAttribute("aria-label", /^Chainsaw Man:/);
+  await chainsaw.click();
+  await expect(chainsaw).toHaveAttribute("data-state", "happy");
+  await expect(chainsaw.locator(".sprite")).toHaveCSS(
+    "background-image",
+    /characters\/chainsaw-man\/happy\.png/,
+  );
   const pet = page.locator(".pet").first();
   await pet.click();
   await expect(pet).toHaveAttribute("data-state", "happy");
-  await expect(page.locator(".bubble")).toHaveCount(0);
   const box = (await pet.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -35,63 +61,82 @@ test("catalog, backgrounds, rename, drag and persistent settings work with produ
     .poll(() =>
       page.evaluate(
         () =>
-          (
-            JSON.parse(localStorage.getItem("anime-pets-preview")!) as {
-              pets: { x: number }[];
-            }
-          ).pets[0].x,
+          (JSON.parse(localStorage.getItem("anime-pets-preview")!) as State)
+            .pets[0].x,
       ),
     )
     .toBeGreaterThan(0.7);
-  await page.getByRole("button", { name: "Окружение", exact: true }).click();
-  for (const [label, file] of [
-    ["Парк с сакурой", "sakura-park"],
-    ["Ночной Токио", "night-tokyo"],
-    ["Японская комната", "japanese-room"],
-  ]) {
-    await page.getByRole("button", { name: label, exact: true }).click();
-    await expect(page.locator(".background")).toHaveAttribute(
-      "src",
-      new RegExp(file),
-    );
-    await expect(
-      page.getByRole("button", { name: label, exact: true }),
-    ).toHaveAttribute("aria-pressed", "true");
-  }
-  await page.screenshot({ path: "test-results/scene-redrawn-room.png" });
-  await page.getByRole("button", { name: "Без фона" }).click();
-  await expect(page.locator(".background")).toHaveCount(0);
-  await page.getByRole("button", { name: "Ночной Токио", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Настройки", exact: true }),
-  ).toHaveCount(0);
-  await expect(page.getByRole("slider")).toHaveCount(0);
-  await expect(page.getByRole("checkbox")).toHaveCount(0);
   await page.reload();
-  await expect(page.locator(".pet")).toHaveCount(3);
-  await expect(page.locator(".pet").first()).toHaveAttribute("title", "Коноха");
+  await expect(page.locator(".pet")).toHaveCount(4);
+  await expect(page.locator(".pet").last()).toHaveAttribute(
+    "aria-label",
+    /^Chainsaw Man:/,
+  );
   await expect(page.locator(".background")).toHaveAttribute(
     "src",
     /night-tokyo/,
   );
-  await page.screenshot({ path: "test-results/scene-desktop.png" });
-  await page.setViewportSize({ width: 320, height: 700 });
-  await expect
-    .poll(() => page.locator(".scene").evaluate((node) => node.clientWidth))
-    .toBe(320);
-  await page.screenshot({ path: "test-results/scene-sidebar.png" });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    320,
-  );
   expect(errors).toEqual([]);
+});
+
+test("all backgrounds fill resized scenes without scrolling or empty space below", async ({
+  page,
+}) => {
+  await openScene(page, sceneState(3));
+  let revision = 0;
+  for (const background of [
+    ...catalog.backgrounds.map((item) => item.id),
+    "none",
+  ]) {
+    await page.evaluate(
+      ({ state, revision }) =>
+        window.postMessage({ type: "state", state, revision }, "*"),
+      { state: sceneState(3, background), revision: ++revision },
+    );
+    if (background === "none")
+      await expect(page.locator(".background")).toHaveCount(0);
+    else
+      await expect(page.locator(".background")).toHaveAttribute(
+        "src",
+        new RegExp(background),
+      );
+    for (const [width, height] of [
+      [1100, 800],
+      [320, 700],
+      [320, 120],
+      [900, 240],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(() =>
+          page.locator(".scene").evaluate((node) => {
+            const rect = node.getBoundingClientRect();
+            return {
+              width: rect.width,
+              height: rect.height,
+              left: rect.left,
+              top: rect.top,
+            };
+          }),
+        )
+        .toEqual({ width, height, left: 0, top: 0 });
+      expect(
+        await page.evaluate(() => ({
+          width: document.documentElement.scrollWidth,
+          height: document.documentElement.scrollHeight,
+        })),
+      ).toEqual({ width, height });
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.screenshot({ path: "test-results/scene-full-height.png" });
 });
 
 test("animation pauses without inactivity tracking or editor event reactions", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openScene(page, sceneState());
   const pet = page.locator(".pet").first();
-  await expect(pet).toBeVisible();
   await pet.click();
   await expect(pet).toHaveAttribute("data-state", "happy");
   await page.evaluate(() =>
@@ -103,37 +148,31 @@ test("animation pauses without inactivity tracking or editor event reactions", a
     window.postMessage({ type: "runtime", active: false }, "*"),
   );
   await expect(page.locator(".scene")).toHaveAttribute("data-paused", "true");
-  const before = await pet.evaluate((node) => ({
-    transform: getComputedStyle(node).transform,
-    frame: getComputedStyle(node.querySelector(".sprite")!).backgroundPositionX,
-    body: getComputedStyle(node.querySelector(".pet-art")!).transform,
-    shadow: getComputedStyle(node.querySelector(".pet-shadow")!).transform,
-  }));
-  await page.waitForTimeout(500);
-  expect(
-    await pet.evaluate((node) => ({
+  const visual = () =>
+    pet.evaluate((node) => ({
       transform: getComputedStyle(node).transform,
       frame: getComputedStyle(node.querySelector(".sprite")!)
         .backgroundPositionX,
       body: getComputedStyle(node.querySelector(".pet-art")!).transform,
       shadow: getComputedStyle(node.querySelector(".pet-shadow")!).transform,
-    })),
-  ).toEqual(before);
-  await page.evaluate(() => {
-    window.postMessage({ type: "runtime", active: true }, "*");
-  });
+    }));
+  const before = await visual();
+  await page.waitForTimeout(500);
+  expect(await visual()).toEqual(before);
+  await page.evaluate(() =>
+    window.postMessage({ type: "runtime", active: true }, "*"),
+  );
   await expect(page.locator(".scene")).toHaveAttribute("data-paused", "false");
-  for (const event of ["welcome", "save", "errors", "fixed"]) {
+  for (const event of ["welcome", "save", "errors", "fixed"])
     await page.evaluate(
       (event) => window.postMessage({ type: "reaction", event }, "*"),
       event,
     );
-  }
   await expect(page.locator(".bubble")).toHaveCount(0);
   await expect(pet).toHaveAttribute("data-state", "happy");
 });
 
-test("twenty companions stay local and stop consuming animation work while paused", async ({
+test("twenty companions stay local and stop animation work while paused", async ({
   page,
 }) => {
   const externalRequests: string[] = [];
@@ -141,21 +180,7 @@ test("twenty companions stay local and stop consuming animation work while pause
     if (!request.url().startsWith("http://127.0.0.1:4173/"))
       externalRequests.push(request.url());
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Персонажи", exact: true }).click();
-  for (let count = 1; count < 20; count++)
-    await page
-      .locator(".catalog .card")
-      .nth(count % 3)
-      .getByRole("button", { name: "Добавить" })
-      .click();
-  await expect(page.locator(".pet")).toHaveCount(20);
-  await expect(
-    page
-      .locator(".catalog .card")
-      .first()
-      .getByRole("button", { name: "Добавить" }),
-  ).toBeDisabled();
+  await openScene(page, sceneState(20));
   const session = await page.context().newCDPSession(page);
   await session.send("Performance.enable");
   const metric = async () => {
@@ -187,54 +212,4 @@ test("twenty companions stay local and stop consuming animation work while pause
     contentType: "application/json",
   });
   expect(externalRequests).toEqual([]);
-});
-
-test("native title commands open controls without a webview header or counter", async ({
-  page,
-}) => {
-  await page.addInitScript(
-    (state) => {
-      globalThis.acquireVsCodeApi = () => ({
-        postMessage: (message) => {
-          if (message.type === "ready")
-            window.postMessage({ type: "state", state, revision: 0 }, "*");
-        },
-      });
-    },
-    {
-      version: 1,
-      settings: {
-        background: "japanese-room",
-      },
-      pets: [
-        { id: "native-naruto", species: "naruto", name: "Naruto", x: 0.3 },
-      ],
-    },
-  );
-  await page.goto("/");
-  await expect(page.locator(".pet")).toHaveCount(1);
-  await expect(page.locator("header, nav, .brand, small")).toHaveCount(0);
-  await expect(page.locator(".scene")).toHaveJSProperty("offsetTop", 0);
-  for (const tab of ["characters", "backgrounds"]) {
-    await page.evaluate(
-      (tab) => window.postMessage({ type: "controls", tab }, "*"),
-      tab,
-    );
-    await expect(page.locator("#controls")).toBeVisible();
-    if (tab === "characters")
-      await expect(page.locator(".catalog .card")).toHaveCount(3);
-    if (tab === "backgrounds")
-      await expect(page.locator(".backgrounds .card")).toHaveCount(4);
-    await page.evaluate(
-      (tab) => window.postMessage({ type: "controls", tab }, "*"),
-      tab,
-    );
-    await expect(page.locator("#controls")).toBeHidden();
-  }
-  await page.evaluate(() =>
-    window.postMessage({ type: "controls", tab: "backgrounds" }, "*"),
-  );
-  await expect(page.locator("#controls")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#controls")).toBeHidden();
 });

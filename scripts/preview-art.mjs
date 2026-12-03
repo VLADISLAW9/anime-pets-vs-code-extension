@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import process from "node:process";
 
 // Capture the real production webview, with a reproducible lineup for art review.
@@ -11,6 +11,9 @@ const server = spawn(
     stdio: "inherit",
   },
 );
+const catalog = JSON.parse(await readFile("assets/catalog.json", "utf8"));
+const character = process.argv[2];
+const lineup = character ? ["naruto", character] : ["naruto", "gojo", "luffy"];
 let browser;
 try {
   for (let attempt = 0; attempt < 50; attempt++) {
@@ -27,25 +30,31 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  for (const background of ["japanese-room", "sakura-park", "night-tokyo"]) {
+  for (const { id: background } of catalog.backgrounds) {
     for (const width of [1100, 320]) {
-      await page.setViewportSize({ width, height: 800 });
+      await page.setViewportSize({
+        width,
+        height: character ? (width === 320 ? 300 : 620) : 800,
+      });
       await page.goto("http://127.0.0.1:4173/");
-      await page.evaluate((background) => {
-        localStorage.setItem(
-          "anime-pets-preview",
-          JSON.stringify({
-            version: 1,
-            settings: { background },
-            pets: ["naruto", "gojo", "luffy"].map((species, index) => ({
-              id: `art-${species}`,
-              species,
-              name: species,
-              x: [0.06, 0.5, 0.94][index],
-            })),
-          }),
-        );
-      }, background);
+      await page.evaluate(
+        ({ background, lineup }) => {
+          localStorage.setItem(
+            "anime-pets-preview",
+            JSON.stringify({
+              version: 1,
+              settings: { background },
+              pets: lineup.map((species, index) => ({
+                id: `art-${species}`,
+                species,
+                name: species,
+                x: (index + 1) / (lineup.length + 1),
+              })),
+            }),
+          );
+        },
+        { background, lineup },
+      );
       await page.reload();
       await page.locator(".pet").last().waitFor();
       await page.evaluate(() =>
@@ -68,9 +77,9 @@ try {
           }),
         );
       });
-      await page
-        .locator(".scene")
-        .screenshot({ path: `output/art-redraw/${background}-${width}.png` });
+      await page.locator(".scene").screenshot({
+        path: `output/art-redraw/${character ? `${character}-` : ""}${background}-${width}.png`,
+      });
     }
   }
   if (errors.length) throw new Error(errors.join("\n"));

@@ -29,9 +29,6 @@ export const Scene = ({ state, active }: { state: State; active: boolean }) => {
       ) : (
         <div className="plain-ground" />
       )}
-      {state.pets.length === 0 ? (
-        <p className="empty-scene">Добавьте персонажа из каталога</p>
-      ) : null}
       {state.pets.map((pet) => {
         const character = charactersById.get(pet.species)!;
         return (
@@ -54,7 +51,6 @@ export const Scene = ({ state, active }: { state: State; active: boolean }) => {
             aria-label={`${pet.name}: нажмите, чтобы порадовать, или перетащите`}
             className="pet"
             data-species={pet.species}
-            title={pet.name}
             onClick={(event) => {
               if (event.detail === 0) scene.click(pet.id);
             }}
@@ -74,7 +70,6 @@ export const Scene = ({ state, active }: { state: State; active: boolean }) => {
             <span aria-hidden="true" className="pet-art">
               <span className="sprite" />
             </span>
-            <span className="pet-name">{pet.name}</span>
           </button>
         );
       })}

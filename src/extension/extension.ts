@@ -1,12 +1,12 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import * as vscode from "vscode";
 
-import type { ControlTab, HostMessage } from "../shared/protocol";
+import type { ClientMessage, HostMessage } from "../shared/protocol";
 
+import { catalog, charactersById } from "../shared/catalog";
 import {
   applyMessage,
   clientMessageSchema,
-  controlTabs,
   defaultState,
   stateSchema,
 } from "../shared/protocol";
@@ -15,8 +15,6 @@ import { renderWebview } from "./html";
 const STATE_KEY = "animePets.state.v1";
 type SurfaceKind = "panel" | "sidebar";
 interface Surface {
-  kind: SurfaceKind;
-  ready: boolean;
   webview: vscode.Webview;
   visible: () => boolean;
 }
@@ -27,7 +25,6 @@ export function activate(context: vscode.ExtensionContext) {
   let panel: vscode.WebviewPanel | undefined;
   let disposed = false;
   const surfaces = new Set<Surface>();
-  const pendingControls = new Map<SurfaceKind, ControlTab>();
   let writeQueue = Promise.resolve();
   const output = vscode.window.createOutputChannel("Anime Pets");
   context.subscriptions.push(output);
@@ -45,6 +42,25 @@ export function activate(context: vscode.ExtensionContext) {
         active: surface.visible() && vscode.window.state.focused,
       });
   }
+  function persist(message: ClientMessage) {
+    writeQueue = writeQueue
+      .then(async () => {
+        if (disposed) return;
+        const next = applyMessage(state, message);
+        if (next === state) return;
+        await context.globalState.update(STATE_KEY, next);
+        state = next;
+        revision++;
+        broadcast({ type: "state", state, revision });
+      })
+      .catch((error: unknown) => {
+        output.appendLine(String(error));
+        void vscode.window.showErrorMessage(
+          "Anime Pets: не удалось сохранить изменения. Повторите действие.",
+        );
+      });
+    return writeQueue;
+  }
   function openPanel() {
     if (panel) {
       panel.reveal();
@@ -60,12 +76,7 @@ export function activate(context: vscode.ExtensionContext) {
         localResourceRoots: resourceRoots(context),
       },
     );
-    bind(
-      panel.webview,
-      () => panel?.visible ?? false,
-      panel.onDidDispose,
-      "panel",
-    );
+    bind(panel.webview, () => panel?.visible ?? false, panel.onDidDispose);
     const currentPanel = panel;
     context.subscriptions.push(
       currentPanel.onDidChangeViewState(runtime),
@@ -75,26 +86,104 @@ export function activate(context: vscode.ExtensionContext) {
       currentPanel,
     );
   }
-  function flushControls(surface: Surface) {
-    const tab = pendingControls.get(surface.kind);
-    if (!surface.ready || !tab) return;
-    pendingControls.delete(surface.kind);
-    post(surface, { type: "controls", tab });
+  async function addCharacter(random = false) {
+    if (state.pets.length >= 20) {
+      void vscode.window.showInformationMessage(
+        "Anime Pets: на сцене уже 20 персонажей.",
+      );
+      return;
+    }
+    const choices = catalog.characters.map((character) => ({
+      label: character.name,
+      id: character.id,
+    }));
+    const selected = random
+      ? choices[Math.floor(Math.random() * choices.length)]
+      : await vscode.window.showQuickPick(choices, {
+          title: "Добавить персонажа",
+          placeHolder: "Выберите персонажа",
+        });
+    if (!selected) return;
+    await persist({
+      type: "add",
+      pet: {
+        id: randomUUID(),
+        species: selected.id,
+        name: selected.label,
+        x: 0.15 + Math.random() * 0.7,
+      },
+    });
   }
-  async function showControls(kind: SurfaceKind, tab: ControlTab) {
-    pendingControls.set(kind, tab);
+  async function chooseBackground() {
+    const backgrounds = [
+      { id: "none", name: "Без фона" },
+      ...catalog.backgrounds,
+    ];
+    const selected = await vscode.window.showQuickPick(
+      backgrounds.map((background) => ({
+        label: background.name,
+        id: background.id,
+        description:
+          background.id === state.settings.background
+            ? "Текущий фон"
+            : undefined,
+      })),
+      { title: "Окружение", placeHolder: "Выберите окружение" },
+    );
+    if (!selected) return;
+    await persist({ type: "settings", patch: { background: selected.id } });
+  }
+  async function pickPet(title: string) {
+    if (!state.pets.length) {
+      void vscode.window.showInformationMessage(
+        "Anime Pets: на сцене пока нет персонажей.",
+      );
+      return;
+    }
+    return vscode.window.showQuickPick(
+      state.pets.map((pet) => ({
+        label: pet.name,
+        description: charactersById.get(pet.species)?.name,
+        id: pet.id,
+      })),
+      { title, placeHolder: "Выберите персонажа на сцене" },
+    );
+  }
+  async function removeCharacter() {
+    const selected = await pickPet("Удалить персонажа");
+    if (!selected) return;
+    await persist({ type: "remove", id: selected.id });
+  }
+  async function renameCharacter() {
+    const selected = await pickPet("Переименовать персонажа");
+    if (!selected) return;
+    const name = await vscode.window.showInputBox({
+      title: "Имя персонажа",
+      value: selected.label,
+      placeHolder: "Введите имя",
+      validateInput: (value) =>
+        value.trim().length > 0 && value.trim().length <= 32
+          ? undefined
+          : "Введите имя длиной от 1 до 32 символов",
+    });
+    if (name === undefined) return;
+    await persist({ type: "rename", id: selected.id, name: name.trim() });
+  }
+  async function showPicker(
+    kind: SurfaceKind,
+    action: "backgrounds" | "characters",
+  ) {
     if (kind === "panel") openPanel();
     else await vscode.commands.executeCommand("animePets.scene.focus");
-    for (const surface of surfaces)
-      if (surface.kind === kind) flushControls(surface);
+    if (action === "characters") await addCharacter();
+    else await chooseBackground();
   }
   function bind(
     webview: vscode.Webview,
     visible: () => boolean,
     onDispose: vscode.Event<void>,
-    kind: SurfaceKind,
   ) {
-    const surface: Surface = { webview, visible, kind, ready: false };
+    const surface = { webview, visible };
     surfaces.add(surface);
     const listener = webview.onDidReceiveMessage((raw: unknown) => {
       const parsed = clientMessageSchema.safeParse(raw);
@@ -102,36 +191,12 @@ export function activate(context: vscode.ExtensionContext) {
         output.appendLine("Rejected an invalid webview message.");
         return;
       }
-      const message = parsed.data;
-      if (message.type === "ready") {
+      if (parsed.data.type === "ready") {
         post(surface, { type: "state", state, revision });
         runtime();
-        surface.ready = true;
-        flushControls(surface);
         return;
       }
-      if (message.type === "openPanel") {
-        openPanel();
-        return;
-      }
-      // Serialize read-modify-write operations from both surfaces; broadcast only after persistence.
-      writeQueue = writeQueue
-        .then(async () => {
-          if (disposed) return;
-          const next = applyMessage(state, message);
-          if (next === state) return;
-          await context.globalState.update(STATE_KEY, next);
-          state = next;
-          revision++;
-          broadcast({ type: "state", state, revision });
-        })
-        .catch((error: unknown) => {
-          output.appendLine(String(error));
-          post(surface, {
-            type: "error",
-            message: "Не удалось сохранить настройки. Повторите действие.",
-          });
-        });
+      void persist(parsed.data);
     });
     const cleanup = onDispose(() => {
       surfaces.delete(surface);
@@ -146,18 +211,17 @@ export function activate(context: vscode.ExtensionContext) {
         enableScripts: true,
         localResourceRoots: resourceRoots(context),
       };
-      bind(view.webview, () => view.visible, view.onDidDispose, "sidebar");
+      bind(view.webview, () => view.visible, view.onDidDispose);
       context.subscriptions.push(view.onDidChangeVisibility(runtime));
     },
   };
-  for (const tab of controlTabs) {
-    for (const kind of ["sidebar", "panel"] as const) {
+  for (const action of ["characters", "backgrounds"] as const) {
+    for (const kind of ["sidebar", "panel"] as const)
       context.subscriptions.push(
-        vscode.commands.registerCommand(`animePets.${kind}.${tab}`, () =>
-          showControls(kind, tab),
+        vscode.commands.registerCommand(`animePets.${kind}.${action}`, () =>
+          showPicker(kind, action),
         ),
       );
-    }
   }
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider("animePets.scene", provider, {
@@ -167,6 +231,14 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("animePets.sidebar", () =>
       vscode.commands.executeCommand("animePets.scene.focus"),
     ),
+    vscode.commands.registerCommand("animePets.random", () =>
+      addCharacter(true),
+    ),
+    vscode.commands.registerCommand("animePets.clear", () =>
+      persist({ type: "clear" }),
+    ),
+    vscode.commands.registerCommand("animePets.remove", removeCharacter),
+    vscode.commands.registerCommand("animePets.rename", renameCharacter),
     vscode.window.onDidChangeWindowState(runtime),
     {
       dispose() {

@@ -1,0 +1,97 @@
+{
+  "publisher": "anime-pets-local",
+  "name": "anime-pets",
+  "displayName": "Anime Pets",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.32.1",
+  "description": "Offline pixel anime companions for your editor and sidebar.",
+  "license": "UNLICENSED",
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.cjs",
+  "engines": {
+    "vscode": "^1.96.0",
+    "node": ">=22.12.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "animePets.open",
+        "title": "Open Scene",
+        "category": "Anime Pets"
+      },
+      {
+        "command": "animePets.sidebar",
+        "title": "Show Sidebar",
+        "category": "Anime Pets"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "animePets",
+          "title": "Anime Pets",
+          "icon": "assets/pets.svg"
+        }
+      ]
+    },
+    "views": {
+      "animePets": [
+        {
+          "type": "webview",
+          "id": "animePets.scene",
+          "name": "Companions"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "vscode:prepublish": "pnpm build",
+    "package": "pnpm check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.1.0.vsix",
+    "test:ui": "playwright test",
+    "test:extension": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@siberiacancode/reactuse": "^1.0.22",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@siberiacancode/eslint": "^2.19.1",
+    "@siberiacancode/lefthook": "^1.0.2",
+    "@siberiacancode/oxfmt": "^1.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "@types/vscode": "~1.96.0",
+    "@vscode/vsce": "^3.7.0",
+    "esbuild": "^0.27.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0"
+  }
+}

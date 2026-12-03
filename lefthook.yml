@@ -1,0 +1,7 @@
+extends:
+  - node_modules/@siberiacancode/lefthook/dist/lefthook.yml
+pre-commit:
+  jobs:
+    - name: format
+      run: pnpm exec oxfmt {staged_files}
+      stage_fixed: true

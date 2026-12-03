@@ -1,0 +1,222 @@
+{
+  "characters": [
+    {
+      "id": "naruto",
+      "name": "Naruto",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/naruto/idle.gif",
+          "spriteSheet": "characters/naruto/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/naruto/walk.gif",
+          "spriteSheet": "characters/naruto/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/naruto/run.gif",
+          "spriteSheet": "characters/naruto/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/naruto/sleep.gif",
+          "spriteSheet": "characters/naruto/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/naruto/happy.gif",
+          "spriteSheet": "characters/naruto/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "preview": "characters/naruto/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 42,
+        "weights": {
+          "idle": 3,
+          "walk": 5,
+          "run": 2,
+          "sleep": 1,
+          "happy": 1
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      },
+      "dialogue": {
+        "click": ["Даттебаё!", "Я стану Хокаге!"],
+        "save": ["Ещё одна миссия выполнена!"],
+        "errors": ["Не сдавайся, мы справимся!"],
+        "fixed": ["Вот это сила команды!"],
+        "welcome": ["С возвращением! Продолжим тренировку?"]
+      }
+    },
+    {
+      "id": "gojo",
+      "name": "Gojo",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/gojo/idle.gif",
+          "spriteSheet": "characters/gojo/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/gojo/walk.gif",
+          "spriteSheet": "characters/gojo/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/gojo/run.gif",
+          "spriteSheet": "characters/gojo/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/gojo/sleep.gif",
+          "spriteSheet": "characters/gojo/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/gojo/happy.gif",
+          "spriteSheet": "characters/gojo/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "preview": "characters/gojo/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 30,
+        "weights": {
+          "idle": 3,
+          "walk": 5,
+          "run": 2,
+          "sleep": 1,
+          "happy": 1
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      },
+      "dialogue": {
+        "click": ["Я же сильнейший.", "Всё под контролем."],
+        "save": ["Безупречная техника."],
+        "errors": ["Разберём эту бесконечность по частям."],
+        "fixed": ["Теперь всё идеально."],
+        "welcome": ["Ну что, продолжим?"]
+      }
+    },
+    {
+      "id": "luffy",
+      "name": "Luffy",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/luffy/idle.gif",
+          "spriteSheet": "characters/luffy/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/luffy/walk.gif",
+          "spriteSheet": "characters/luffy/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/luffy/run.gif",
+          "spriteSheet": "characters/luffy/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/luffy/sleep.gif",
+          "spriteSheet": "characters/luffy/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/luffy/happy.gif",
+          "spriteSheet": "characters/luffy/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "preview": "characters/luffy/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 48,
+        "weights": {
+          "idle": 3,
+          "walk": 5,
+          "run": 2,
+          "sleep": 1,
+          "happy": 1
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      },
+      "dialogue": {
+        "click": ["Я стану королём пиратов!", "После работы — мясо!"],
+        "save": ["Полный вперёд!"],
+        "errors": ["Команда, мы справимся!"],
+        "fixed": ["Победа! Пора праздновать!"],
+        "welcome": ["Ты вернулся! Вперёд, к приключениям!"]
+      }
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "japanese-room",
+      "name": "Японская комната",
+      "image": "backgrounds/japanese-room.png",
+      "width": 1672,
+      "height": 941,
+      "groundY": 820
+    },
+    {
+      "id": "sakura-park",
+      "name": "Парк с сакурой",
+      "image": "backgrounds/sakura-park.png",
+      "width": 1672,
+      "height": 941,
+      "groundY": 825
+    },
+    {
+      "id": "night-tokyo",
+      "name": "Ночной Токио",
+      "image": "backgrounds/night-tokyo.png",
+      "width": 1672,
+      "height": 941,
+      "groundY": 830
+    }
+  ]
+}

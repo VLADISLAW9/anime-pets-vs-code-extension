@@ -1,0 +1,316 @@
+:root {
+  color-scheme: light dark;
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+  color: var(--vscode-foreground, #d6dae5);
+  background: var(--vscode-sideBar-background, #20232c);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  color: var(--vscode-button-secondaryForeground, #e0e5ef);
+  background: var(--vscode-button-secondaryBackground, #343a49);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--vscode-button-secondaryHoverBackground, #454d60);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button[aria-expanded='true'],
+button[aria-pressed='true'] {
+  border-color: var(--vscode-focusBorder, #95baff);
+}
+:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder, #95baff);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+main {
+  width: 100%;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.brand {
+  font-weight: 600;
+  white-space: nowrap;
+}
+small,
+.muted,
+footer {
+  color: var(--vscode-descriptionForeground, #adb4c4);
+}
+small {
+  margin-left: 5px;
+  font-weight: normal;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+nav button {
+  font-size: 12px;
+}
+.scene {
+  height: clamp(200px, 65vh, 640px);
+  min-height: 200px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--vscode-editor-background, #191c24);
+}
+.background {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.plain-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 18px;
+  border-top: 1px solid var(--vscode-panel-border, #555968);
+  background: var(--vscode-editorWidget-background, #303541);
+}
+.pet {
+  position: absolute;
+  left: 0;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.pet:active {
+  cursor: grabbing;
+  z-index: 3;
+}
+.pet:focus-visible {
+  z-index: 3;
+}
+.sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  animation-name: sprite;
+  animation-timing-function: steps(var(--frames, 4), end);
+  animation-iteration-count: infinite;
+}
+@keyframes sprite {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: var(--sheet-end, 133.3333%) 0;
+  }
+}
+.scene[data-paused='true'] .sprite {
+  animation-play-state: paused;
+}
+.pet-name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--vscode-editorWidget-background, #20232c);
+  color: var(--vscode-foreground, white);
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+}
+.pet:hover .pet-name,
+.pet:focus-visible .pet-name {
+  opacity: 1;
+}
+.bubble {
+  position: absolute;
+  bottom: 90%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 90px;
+  width: max-content;
+  max-width: min(170px, 70vw);
+  padding: 7px 9px;
+  background: var(--vscode-editorHoverWidget-background, #252b38);
+  color: var(--vscode-editorHoverWidget-foreground, #fff);
+  border: 1px solid var(--vscode-editorHoverWidget-border, #768098);
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: normal;
+  pointer-events: none;
+  z-index: 4;
+}
+.scene-status {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 7px;
+  background: var(--vscode-editorWidget-background, #20232c);
+  border-radius: 3px;
+  font-size: 11px;
+}
+.empty-scene {
+  position: absolute;
+  inset: 20px 10px auto;
+  text-align: center;
+  color: white;
+  text-shadow: 0 1px 3px black;
+}
+.controls {
+  padding: 12px;
+  border-top: 1px solid var(--vscode-panel-border, #343948);
+}
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px;
+  background: var(--vscode-editorWidget-background, #282d38);
+  border-radius: 4px;
+}
+.preview {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.card strong {
+  font-size: 12px;
+}
+.backgrounds .card {
+  padding: 5px;
+}
+.backgrounds img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.no-background {
+  font-size: 32px;
+}
+h2 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 18px 0 8px;
+}
+.roster {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.roster li {
+  display: flex;
+  gap: 8px;
+}
+input:not([type='checkbox'], [type='range']),
+select {
+  min-width: 0;
+  width: 100%;
+  padding: 5px;
+  color: var(--vscode-input-foreground, #eee);
+  background: var(--vscode-input-background, #343a49);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 2px;
+}
+.settings {
+  display: grid;
+  gap: 16px;
+  max-width: 500px;
+}
+.settings label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.settings input[type='range'] {
+  width: 100%;
+  accent-color: var(--vscode-button-background, #95baff);
+}
+.settings output {
+  margin-left: auto;
+}
+.settings .checkbox {
+  flex-wrap: nowrap;
+}
+input[type='checkbox'] {
+  accent-color: var(--vscode-checkbox-background, #567bc0);
+}
+.muted {
+  line-height: 1.5;
+  font-size: 12px;
+  margin: 0;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+.error {
+  padding: 8px 12px;
+  color: var(--vscode-errorForeground, #ffaaaa);
+}
+.error button {
+  margin-left: 8px;
+}
+@media (max-width: 420px) {
+  .scene {
+    height: 220px;
+  }
+  .toolbar {
+    padding: 8px;
+  }
+  nav button {
+    padding: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-name {
+    transition: none;
+  }
+}

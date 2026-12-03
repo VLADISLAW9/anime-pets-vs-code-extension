@@ -7,6 +7,10 @@ import UniformTypeIdentifiers
 let input = CommandLine.arguments[1]
 let output = CommandLine.arguments[2]
 let groundedHappy = CommandLine.arguments.contains("--grounded-happy")
+let scaleArgument = CommandLine.arguments.first { $0.hasPrefix("--scale=") }
+let scaleMultiplier = scaleArgument.flatMap { Double($0.dropFirst(8)) } ?? 1.0
+precondition(scaleMultiplier.isFinite && scaleMultiplier > 0 && scaleMultiplier <= 1,
+    "Scale must be greater than zero and at most one")
 let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: input) as CFURL, nil)!
 let atlas = CGImageSourceCreateImageAtIndex(source, 0, nil)!
 let width = atlas.width, height = atlas.height
@@ -68,7 +72,7 @@ for row in 0..<5 {
         let minY = main.map { $0 / cw }.min()!, maxY = main.map { $0 / cw }.max()!
         let mask = Set(main)
         let bw = maxX - minX + 1, bh = maxY - minY + 1
-        let scale = 0.195 * 1402.0 / Double(height)
+        let scale = 0.195 * 1402.0 / Double(height) * scaleMultiplier
         let dw = Int((Double(bw) * scale).rounded()), dh = Int((Double(bh) * scale).rounded())
         let left = (64 - dw) / 2
         let bottom = row == 4 && col == 2 && !groundedHappy ? 52 : (row == 2 && col % 2 == 1 ? 57 : 60)

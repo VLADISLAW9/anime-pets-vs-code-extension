@@ -227,6 +227,63 @@
         "holdMin": 2,
         "holdMax": 6
       }
+    },
+    {
+      "id": "makima",
+      "name": "Makima",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/makima/idle.gif",
+          "spriteSheet": "characters/makima/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/makima/walk.gif",
+          "spriteSheet": "characters/makima/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/makima/run.gif",
+          "spriteSheet": "characters/makima/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/makima/sleep.gif",
+          "spriteSheet": "characters/makima/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/makima/happy.gif",
+          "spriteSheet": "characters/makima/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "preview": "characters/makima/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 34,
+        "weights": {
+          "idle": 5,
+          "walk": 5,
+          "run": 1,
+          "sleep": 1,
+          "happy": 1
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      }
     }
   ],
   "backgrounds": [

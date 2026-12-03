@@ -160,7 +160,8 @@ button {
 .pet[data-state="happy"] .pet-shadow {
   animation: pet-shadow-hop var(--motion-duration) steps(6, end) infinite;
 }
-.pet[data-species="gojo"][data-state="happy"] .pet-shadow {
+.pet:is([data-species="gojo"], [data-species="makima"])[data-state="happy"]
+  .pet-shadow {
   animation: none;
 }
 @keyframes pet-breathe {

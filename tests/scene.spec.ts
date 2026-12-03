@@ -7,8 +7,8 @@ import type { State } from "../src/shared/protocol";
 import catalog from "../assets/catalog.json" with { type: "json" };
 
 function sceneState(count = 1, background = "japanese-room"): State {
-  const species = ["naruto", "gojo", "luffy", "chainsaw-man"];
-  const names = ["Naruto", "Gojo", "Luffy", "Chainsaw Man"];
+  const species = catalog.characters.map((character) => character.id);
+  const names = catalog.characters.map((character) => character.name);
   return {
     version: 1,
     settings: { background },
@@ -37,17 +37,25 @@ test("scene preserves drag positions and renders without custom controls", async
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  await openScene(page, sceneState(4, "night-tokyo"));
+  await openScene(page, sceneState(5, "night-tokyo"));
   await expect(
     page.locator("header, nav, .controls, .catalog, input, select"),
   ).toHaveCount(0);
-  const chainsaw = page.locator(".pet").last();
+  const chainsaw = page.locator('.pet[data-species="chainsaw-man"]');
   await expect(chainsaw).toHaveAttribute("aria-label", /^Chainsaw Man:/);
   await chainsaw.click();
   await expect(chainsaw).toHaveAttribute("data-state", "happy");
   await expect(chainsaw.locator(".sprite")).toHaveCSS(
     "background-image",
     /characters\/chainsaw-man\/happy\.png/,
+  );
+  const makima = page.locator('.pet[data-species="makima"]');
+  await expect(makima).toHaveAttribute("aria-label", /^Makima:/);
+  await makima.click();
+  await expect(makima).toHaveAttribute("data-state", "happy");
+  await expect(makima.locator(".sprite")).toHaveCSS(
+    "background-image",
+    /characters\/makima\/happy\.png/,
   );
   const pet = page.locator(".pet").first();
   await pet.click();
@@ -67,10 +75,13 @@ test("scene preserves drag positions and renders without custom controls", async
     )
     .toBeGreaterThan(0.7);
   await page.reload();
-  await expect(page.locator(".pet")).toHaveCount(4);
-  await expect(page.locator(".pet").last()).toHaveAttribute(
+  await expect(page.locator(".pet")).toHaveCount(5);
+  await expect(
+    page.locator('.pet[data-species="chainsaw-man"]'),
+  ).toHaveAttribute("aria-label", /^Chainsaw Man:/);
+  await expect(page.locator('.pet[data-species="makima"]')).toHaveAttribute(
     "aria-label",
-    /^Chainsaw Man:/,
+    /^Makima:/,
   );
   await expect(page.locator(".background")).toHaveAttribute(
     "src",

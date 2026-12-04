@@ -341,6 +341,120 @@
         "holdMin": 2,
         "holdMax": 6
       }
+    },
+    {
+      "id": "seishiro-nagi",
+      "name": "Seishiro Nagi",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/seishiro-nagi/idle.gif",
+          "spriteSheet": "characters/seishiro-nagi/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/seishiro-nagi/walk.gif",
+          "spriteSheet": "characters/seishiro-nagi/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/seishiro-nagi/run.gif",
+          "spriteSheet": "characters/seishiro-nagi/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/seishiro-nagi/sleep.gif",
+          "spriteSheet": "characters/seishiro-nagi/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/seishiro-nagi/happy.gif",
+          "spriteSheet": "characters/seishiro-nagi/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "preview": "characters/seishiro-nagi/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 38,
+        "weights": {
+          "idle": 5,
+          "walk": 4,
+          "run": 2,
+          "sleep": 3,
+          "happy": 1
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      }
+    },
+    {
+      "id": "denis",
+      "name": "Денис",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/denis/idle.gif",
+          "spriteSheet": "characters/denis/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/denis/walk.gif",
+          "spriteSheet": "characters/denis/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/denis/run.gif",
+          "spriteSheet": "characters/denis/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/denis/sleep.gif",
+          "spriteSheet": "characters/denis/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/denis/happy.gif",
+          "spriteSheet": "characters/denis/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "preview": "characters/denis/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 42,
+        "weights": {
+          "idle": 3,
+          "walk": 5,
+          "run": 2,
+          "sleep": 1,
+          "happy": 1
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      }
     }
   ],
   "backgrounds": [

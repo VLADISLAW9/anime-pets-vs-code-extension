@@ -12,6 +12,7 @@ const server = spawn(
   },
 );
 const catalog = JSON.parse(await readFile("assets/catalog.json", "utf8"));
+const previewDirectory = "test-results/art-preview";
 const character = process.argv[2];
 const lineup = character ? ["naruto", character] : ["naruto", "gojo", "luffy"];
 let browser;
@@ -25,7 +26,7 @@ try {
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  await mkdir("output/art-redraw", { recursive: true });
+  await mkdir(previewDirectory, { recursive: true });
   browser = await chromium.launch({ channel: "chrome" });
   const page = await browser.newPage();
   const errors = [];
@@ -78,7 +79,7 @@ try {
         );
       });
       await page.locator(".scene").screenshot({
-        path: `output/art-redraw/${character ? `${character}-` : ""}${background}-${width}.png`,
+        path: `${previewDirectory}/${character ? `${character}-` : ""}${background}-${width}.png`,
       });
     }
   }

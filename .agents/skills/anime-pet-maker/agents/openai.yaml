@@ -1,0 +1,4 @@
+interface:
+  display_name: "Anime Pet Maker"
+  short_description: "Создание и правка аниме-персонажей для питомцев"
+  default_prompt: "Используй $anime-pet-maker, чтобы создать или изменить аниме-персонажа в стиле текущего проекта."

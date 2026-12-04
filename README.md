@@ -2,84 +2,65 @@
 
 # 🌸 Anime Pets
 
-**Маленькие аниме-компаньоны для твоего VS Code.**
+**A little anime company for your VS Code.**
 
-Пиши код, пока любимые герои гуляют, дремлют и радуются рядом.
+Code while your favorite characters walk, nap, and cheer beside you.
 
-**6 персонажей · 6 локаций · Работает офлайн**
+**Your favorite companions. Your cozy corner.**
 
-![Наруто и Юдзи в уютной японской комнате](assets/readme/scene.png)
+![Anime Pets in a cozy Japanese room](assets/readme/scene.png)
+
+[Get Anime Pets](https://marketplace.visualstudio.com/items?itemName=VLADISLAW9.anime-pets)
 
 </div>
 
-## Твоя маленькая аниме-сцена
+## Make yourself at home
 
-Открой уютный уголок в боковой панели или отдельной вкладке редактора. Добавь героев, выбери окружение и собери свою компанию — до 20 персонажей на одной сцене.
+Build a tiny pixel world in your sidebar or an editor tab. Pick a background, add your companions, and let them keep you company.
 
-- 🚶 **Живые персонажи:** гуляют, бегают, отдыхают и засыпают.
-- ✨ **Реакция на нажатие:** кликни на героя, чтобы он порадовался.
-- 🖱️ **Перетаскивание:** расставляй персонажей мышью и давай им свои имена.
-- 💾 **Сохранение:** компания и выбранный фон останутся после перезапуска.
-- 💤 **Пауза в фоне:** скрытая сцена приостанавливает анимации.
-- 🏡 **Без интернета:** все ассеты входят в расширение.
+- **Animated companions** — idle, walk, run, sleep, and celebrate.
+- **A scene of your own** — add up to 20 characters, drag them around, and give them names.
+- **Click to cheer** — give any character a little attention.
+- **Pick up where you left off** — your characters and background are saved between sessions.
+- **Ready offline** — all artwork is included, and animations pause when the scene is hidden.
 
-## Кто составит компанию
+## Get started
 
-|                     Naruto                      |                    Gojo                     |                     Luffy                     |
-| :---------------------------------------------: | :-----------------------------------------: | :-------------------------------------------: |
-| ![Naruto](assets/characters/naruto-v2/idle.gif) | ![Gojo](assets/characters/gojo-v2/idle.gif) | ![Luffy](assets/characters/luffy-v2/idle.gif) |
+1. Install **Anime Pets** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=VLADISLAW9.anime-pets).
+2. Open the Command Palette with `Ctrl+Shift+P` or `Cmd+Shift+P` on macOS.
+3. Run **Anime Pets: Show Sidebar** or **Anime Pets: Open Scene**.
+4. Click **+** in the scene header and choose your first companion.
 
-|                       Chainsaw Man                       |                    Makima                    |                       Yuji Itadori                       |
-| :------------------------------------------------------: | :------------------------------------------: | :------------------------------------------------------: |
-| ![Chainsaw Man](assets/characters/chainsaw-man/idle.gif) | ![Makima](assets/characters/makima/idle.gif) | ![Yuji Itadori](assets/characters/yuji-itadori/idle.gif) |
+Requires **VS Code 1.96 or later**. You can also install a `.vsix` file through **Extensions → … → Install from VSIX…**.
 
-## Куда отправимся
+## The little controls
 
-🌸 **Парк с сакурой** · 🏮 **Японская комната** · 🌃 **Ночной Токио**
+| Action                 | How                                                                |
+| ---------------------- | ------------------------------------------------------------------ |
+| Add a companion        | Click **+** in the scene header                                    |
+| Add a random companion | Click the **question mark**                                        |
+| Change the background  | Click the **picture icon**                                         |
+| Make a character cheer | Click the character                                                |
+| Move a character       | Drag and drop                                                      |
+| Rename a character     | Run **Anime Pets: Переименовать персонажа** in the Command Palette |
+| Remove a character     | Click the **trash icon** and choose a character                    |
+| Clear the scene        | Run **Anime Pets: Удалить всех персонажей** in the Command Palette |
 
-⛵ **Палуба Thousand Sunny** · ♨️ **Заснеженный онсэн** · 🎆 **Летний фестиваль**
+Use `Tab` to focus a character and `Enter` or `Space` to make them cheer. The sidebar and editor tab share the same characters and background.
 
-Хочется оставить фон редактора? Выбери **Без фона**.
+_Some menu and command labels are currently in Russian._
 
-## Быстрый старт
-
-1. Установи **Anime Pets** в VS Code. Для ручной установки файла `.vsix`: **Extensions → … → Install from VSIX…**.
-2. Открой палитру команд: `Ctrl+Shift+P` на Windows/Linux или `Cmd+Shift+P` на macOS.
-3. Выполни **Anime Pets: Show Sidebar** или **Anime Pets: Open Scene**.
-4. Нажми **+** в заголовке сцены и выбери первого героя.
-
-Нужен **VS Code 1.96 или новее**.
-
-## Управление
-
-Кнопки находятся в заголовке боковой панели или справа от вкладки сцены. Эти действия также доступны через палитру команд.
-
-| Действие            | Как сделать                                              |
-| ------------------- | -------------------------------------------------------- |
-| Добавить героя      | **+ → выбрать персонажа**                                |
-| Добавить случайного | **Добавить случайного персонажа** — значок вопроса       |
-| Сменить фон         | **Окружение → выбрать локацию**                          |
-| Порадовать героя    | Нажать на него                                           |
-| Переместить героя   | Перетащить мышью                                         |
-| Переименовать       | Палитра команд → **Anime Pets: Переименовать персонажа** |
-| Удалить героя       | **Корзина → выбрать персонажа**                          |
-| Очистить сцену      | **Удалить всех персонажей**                              |
-
-С клавиатуры: `Tab` выделяет героя, `Enter` или `Space` вызывает реакцию.
-
-Боковая панель и отдельная вкладка используют общий состав персонажей и окружение.
-
-## Для разработчиков
+## Development
 
 ```sh
 npm ci
 npm run build
 ```
 
-Открой проект в VS Code, нажми **F5** и выбери **Run Anime Pets**.
+Open the project in VS Code, press **F5**, and select **Run Anime Pets**.
 
-Подробности сборки, проверок и добавления ассетов — в [руководстве по разработке](docs/DEVELOPMENT.md).
+See the [development guide](docs/DEVELOPMENT.md) for checks, packaging, and adding artwork.
 
-## Об ассетах
+## Artwork & licensing
 
-Фанатский проект с персонажами известных аниме. Происхождение изображений и ограничения их использования описаны в [ASSETS.md](ASSETS.md). Разрешения на публичное распространение исходных ассетов не подтверждены. Лицензия проекта: `UNLICENSED`.
+Anime Pets is a fan project featuring characters from existing anime franchises. See [ASSETS.md](ASSETS.md) for artwork provenance and usage restrictions. Public redistribution permissions for the original assets have not been confirmed. The project is currently **UNLICENSED**.

@@ -284,6 +284,63 @@
         "holdMin": 2,
         "holdMax": 6
       }
+    },
+    {
+      "id": "yuji-itadori",
+      "name": "Yuji Itadori",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/yuji-itadori/idle.gif",
+          "spriteSheet": "characters/yuji-itadori/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/yuji-itadori/walk.gif",
+          "spriteSheet": "characters/yuji-itadori/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/yuji-itadori/run.gif",
+          "spriteSheet": "characters/yuji-itadori/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/yuji-itadori/sleep.gif",
+          "spriteSheet": "characters/yuji-itadori/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/yuji-itadori/happy.gif",
+          "spriteSheet": "characters/yuji-itadori/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "preview": "characters/yuji-itadori/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 46,
+        "weights": {
+          "idle": 3,
+          "walk": 5,
+          "run": 3,
+          "sleep": 1,
+          "happy": 2
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      }
     }
   ],
   "backgrounds": [

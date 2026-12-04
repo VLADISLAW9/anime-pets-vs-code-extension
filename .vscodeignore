@@ -5,3 +5,5 @@
 !assets/**
 !dist/extension.cjs
 !dist/webview/**
+
+!docs/DEVELOPMENT.md

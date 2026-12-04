@@ -37,7 +37,7 @@ test("scene preserves drag positions and renders without custom controls", async
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  await openScene(page, sceneState(5, "night-tokyo"));
+  await openScene(page, sceneState(catalog.characters.length, "night-tokyo"));
   await expect(
     page.locator("header, nav, .controls, .catalog, input, select"),
   ).toHaveCount(0);
@@ -57,6 +57,14 @@ test("scene preserves drag positions and renders without custom controls", async
     "background-image",
     /characters\/makima\/happy\.png/,
   );
+  const yuji = page.locator('.pet[data-species="yuji-itadori"]');
+  await expect(yuji).toHaveAttribute("aria-label", /^Yuji Itadori:/);
+  await yuji.click();
+  await expect(yuji).toHaveAttribute("data-state", "happy");
+  await expect(yuji.locator(".sprite")).toHaveCSS(
+    "background-image",
+    /characters\/yuji-itadori\/happy\.png/,
+  );
   const pet = page.locator(".pet").first();
   await pet.click();
   await expect(pet).toHaveAttribute("data-state", "happy");
@@ -75,7 +83,10 @@ test("scene preserves drag positions and renders without custom controls", async
     )
     .toBeGreaterThan(0.7);
   await page.reload();
-  await expect(page.locator(".pet")).toHaveCount(5);
+  await expect(page.locator(".pet")).toHaveCount(catalog.characters.length);
+  await expect(
+    page.locator('.pet[data-species="yuji-itadori"]'),
+  ).toHaveAttribute("aria-label", /^Yuji Itadori:/);
   await expect(
     page.locator('.pet[data-species="chainsaw-man"]'),
   ).toHaveAttribute("aria-label", /^Chainsaw Man:/);

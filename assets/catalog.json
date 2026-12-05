@@ -567,6 +567,77 @@
         "holdMin": 2,
         "holdMax": 6
       }
+    },
+    {
+      "id": "photo-companion",
+      "name": "Photo Companion",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "animations": {
+        "idle": {
+          "gif": "characters/photo-companion/idle.gif",
+          "spriteSheet": "characters/photo-companion/idle.png",
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "gif": "characters/photo-companion/walk.gif",
+          "spriteSheet": "characters/photo-companion/walk.png",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "gif": "characters/photo-companion/run.gif",
+          "spriteSheet": "characters/photo-companion/run.png",
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "sleep": {
+          "gif": "characters/photo-companion/sleep.gif",
+          "spriteSheet": "characters/photo-companion/sleep.png",
+          "frames": 4,
+          "fps": 3,
+          "loop": true
+        },
+        "happy": {
+          "gif": "characters/photo-companion/happy.gif",
+          "spriteSheet": "characters/photo-companion/happy.png",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/photo-companion/held.png",
+          "gif": "characters/photo-companion/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/photo-companion/fall.png",
+          "gif": "characters/photo-companion/fall.gif",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        }
+      },
+      "preview": "characters/photo-companion/preview.png",
+      "footY": 60,
+      "behavior": {
+        "speed": 42,
+        "weights": {
+          "idle": 3,
+          "walk": 5,
+          "run": 2,
+          "sleep": 1,
+          "happy": 1
+        },
+        "holdMin": 2,
+        "holdMax": 6
+      }
     }
   ],
   "backgrounds": [

@@ -3,7 +3,7 @@
   "name": "anime-pets",
   "displayName": "Anime Pets",
   "type": "module",
-  "version": "0.1.10",
+  "version": "0.2.0",
   "private": true,
   "packageManager": "npm@11.9.0",
   "description": "Offline pixel anime companions for your editor and sidebar.",
@@ -12,6 +12,7 @@
     "Other"
   ],
   "main": "./dist/extension.cjs",
+  "icon": "assets/icon.png",
   "engines": {
     "vscode": "^1.96.0",
     "node": ">=22.12.0"
@@ -186,7 +187,7 @@
     "test": "node --import tsx --test src/**/*.test.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "vscode:prepublish": "npm run build",
-    "package": "npm run check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.1.10.vsix",
+    "package": "npm run check && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links --skip-license --out anime-pets-0.2.0.vsix",
     "test:ui": "playwright test",
     "test:extension": "node scripts/smoke.mjs",
     "test:native-ui": "node scripts/native-ui.mjs"
@@ -214,6 +215,5 @@
     "tsx": "^4.20.0",
     "typescript": "^5.9.3",
     "vite": "^7.0.0"
-  },
-  "icon": "assets/icon.png"
+  }
 }

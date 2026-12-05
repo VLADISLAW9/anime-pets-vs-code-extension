@@ -401,7 +401,7 @@
     },
     {
       "id": "denis",
-      "name": "Денис",
+      "name": "Denis",
       "frameWidth": 64,
       "frameHeight": 64,
       "animations": {
@@ -460,7 +460,7 @@
   "backgrounds": [
     {
       "id": "japanese-room",
-      "name": "Японская комната",
+      "name": "Japanese Room",
       "image": "backgrounds/japanese-room-v2.png",
       "width": 1672,
       "height": 941,
@@ -468,7 +468,7 @@
     },
     {
       "id": "sakura-park",
-      "name": "Парк с сакурой",
+      "name": "Sakura Park",
       "image": "backgrounds/sakura-park-v2.png",
       "width": 1672,
       "height": 941,
@@ -476,7 +476,7 @@
     },
     {
       "id": "night-tokyo",
-      "name": "Ночной Токио",
+      "name": "Night Tokyo",
       "image": "backgrounds/night-tokyo-v2.png",
       "width": 1672,
       "height": 941,
@@ -484,7 +484,7 @@
     },
     {
       "id": "thousand-sunny",
-      "name": "Палуба Thousand Sunny",
+      "name": "Thousand Sunny Deck",
       "image": "backgrounds/thousand-sunny.png",
       "width": 1672,
       "height": 941,
@@ -492,7 +492,7 @@
     },
     {
       "id": "snowy-onsen",
-      "name": "Заснеженный онсэн",
+      "name": "Snowy Onsen",
       "image": "backgrounds/snowy-onsen.png",
       "width": 1672,
       "height": 941,
@@ -500,7 +500,7 @@
     },
     {
       "id": "summer-festival",
-      "name": "Летний фестиваль",
+      "name": "Summer Festival",
       "image": "backgrounds/summer-festival.png",
       "width": 1672,
       "height": 941,

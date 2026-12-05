@@ -56,7 +56,7 @@ export function activate(context: vscode.ExtensionContext) {
       .catch((error: unknown) => {
         output.appendLine(String(error));
         void vscode.window.showErrorMessage(
-          "Anime Pets: не удалось сохранить изменения. Повторите действие.",
+          "Anime Pets: Could not save changes. Please try again.",
         );
       });
     return writeQueue;
@@ -89,7 +89,7 @@ export function activate(context: vscode.ExtensionContext) {
   async function addCharacter(random = false) {
     if (state.pets.length >= 20) {
       void vscode.window.showInformationMessage(
-        "Anime Pets: на сцене уже 20 персонажей.",
+        "Anime Pets: The scene already has 20 characters.",
       );
       return;
     }
@@ -100,8 +100,8 @@ export function activate(context: vscode.ExtensionContext) {
     const selected = random
       ? choices[Math.floor(Math.random() * choices.length)]
       : await vscode.window.showQuickPick(choices, {
-          title: "Добавить персонажа",
-          placeHolder: "Выберите персонажа",
+          title: "Add Character",
+          placeHolder: "Choose a character",
         });
     if (!selected) return;
     await persist({
@@ -116,7 +116,7 @@ export function activate(context: vscode.ExtensionContext) {
   }
   async function chooseBackground() {
     const backgrounds = [
-      { id: "none", name: "Без фона" },
+      { id: "none", name: "No Background" },
       ...catalog.backgrounds,
     ];
     const selected = await vscode.window.showQuickPick(
@@ -125,10 +125,10 @@ export function activate(context: vscode.ExtensionContext) {
         id: background.id,
         description:
           background.id === state.settings.background
-            ? "Текущий фон"
+            ? "Current background"
             : undefined,
       })),
-      { title: "Окружение", placeHolder: "Выберите окружение" },
+      { title: "Background", placeHolder: "Choose a background" },
     );
     if (!selected) return;
     await persist({ type: "settings", patch: { background: selected.id } });
@@ -136,7 +136,7 @@ export function activate(context: vscode.ExtensionContext) {
   async function pickPet(title: string) {
     if (!state.pets.length) {
       void vscode.window.showInformationMessage(
-        "Anime Pets: на сцене пока нет персонажей.",
+        "Anime Pets: There are no characters in the scene yet.",
       );
       return;
     }
@@ -146,25 +146,25 @@ export function activate(context: vscode.ExtensionContext) {
         description: charactersById.get(pet.species)?.name,
         id: pet.id,
       })),
-      { title, placeHolder: "Выберите персонажа на сцене" },
+      { title, placeHolder: "Choose a character in the scene" },
     );
   }
   async function removeCharacter() {
-    const selected = await pickPet("Удалить персонажа");
+    const selected = await pickPet("Remove Character");
     if (!selected) return;
     await persist({ type: "remove", id: selected.id });
   }
   async function renameCharacter() {
-    const selected = await pickPet("Переименовать персонажа");
+    const selected = await pickPet("Rename Character");
     if (!selected) return;
     const name = await vscode.window.showInputBox({
-      title: "Имя персонажа",
+      title: "Character Name",
       value: selected.label,
-      placeHolder: "Введите имя",
+      placeHolder: "Enter a name",
       validateInput: (value) =>
         value.trim().length > 0 && value.trim().length <= 32
           ? undefined
-          : "Введите имя длиной от 1 до 32 символов",
+          : "Enter a name between 1 and 32 characters",
     });
     if (name === undefined) return;
     await persist({ type: "rename", id: selected.id, name: name.trim() });

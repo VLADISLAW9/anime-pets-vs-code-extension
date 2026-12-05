@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
 
+import catalog from "../assets/catalog.json" with { type: "json" };
+
 await build({
   entryPoints: ["scripts/native-ui-host.ts"],
   outfile: "dist/native-ui-host.cjs",
@@ -90,11 +92,11 @@ try {
   await page.mouse.move(900, 300);
   await expect(header).toHaveClass(/actions-always-visible/);
   const add = header.getByRole("button", {
-    name: "Добавить персонажа",
+    name: "Add Character",
     exact: true,
   });
   const environment = header.getByRole("button", {
-    name: "Окружение",
+    name: "Background",
     exact: true,
   });
   await expect(add).toBeVisible();
@@ -170,7 +172,7 @@ try {
   await expect(picker).toBeVisible();
   await expect(
     picker.locator(".quick-input-list .monaco-list-row"),
-  ).toHaveCount(3);
+  ).toHaveCount(catalog.characters.length);
   await page.screenshot({ path: "test-results/native-character-picker.png" });
   await page.keyboard.press("Escape");
   await expect(scene.locator(".pet")).toHaveCount(1);
@@ -181,7 +183,7 @@ try {
   await expect(picker).toBeVisible();
   await expect(
     picker.locator(".quick-input-list .monaco-list-row"),
-  ).toHaveCount(4);
+  ).toHaveCount(catalog.backgrounds.length + 1);
   await page.screenshot({ path: "test-results/native-background-picker.png" });
   await page.keyboard.press("Escape");
   await expect(scene.locator(".background")).toHaveAttribute(
@@ -189,10 +191,10 @@ try {
     /japanese-room/,
   );
   for (const [label, id] of [
-    ["Парк с сакурой", "sakura-park"],
-    ["Ночной Токио", "night-tokyo"],
-    ["Без фона", "none"],
-    ["Японская комната", "japanese-room"],
+    ["Sakura Park", "sakura-park"],
+    ["Night Tokyo", "night-tokyo"],
+    ["No Background", "none"],
+    ["Japanese Room", "japanese-room"],
   ]) {
     await environment.click();
     await choose(label);
@@ -203,7 +205,7 @@ try {
     await assertFit();
   }
   const remove = header.getByRole("button", {
-    name: "Удалить персонажа",
+    name: "Remove Character",
     exact: true,
   });
   await remove.click();
@@ -216,11 +218,11 @@ try {
   await page.keyboard.press(
     process.platform === "darwin" ? "Meta+Shift+P" : "Control+Shift+P",
   );
-  await choose(">Anime Pets: Переименовать персонажа", false);
+  await choose(">Anime Pets: Rename Character", false);
   await expect(picker).toBeVisible();
   await choose("Luffy", false);
   await expect(picker.locator(".quick-input-title")).toHaveText(
-    "Имя персонажа",
+    "Character Name",
   );
   await choose("Captain");
   await expect(scene.locator('.pet[aria-label^="Captain:"]')).toHaveCount(1);
@@ -229,11 +231,11 @@ try {
   await expect(add).toBeVisible();
   await assertFit();
   const random = header.getByRole("button", {
-    name: "Добавить случайного персонажа",
+    name: "Add Random Character",
     exact: true,
   });
   const clear = header.getByRole("button", {
-    name: "Удалить всех персонажей",
+    name: "Remove All Characters",
     exact: true,
   });
   await expect(random).toBeVisible();
@@ -249,7 +251,9 @@ try {
     .locator(".pet")
     .last()
     .getAttribute("data-species");
-  expect(["naruto", "gojo", "luffy"]).toContain(species);
+  expect(catalog.characters.map((character) => character.id)).toContain(
+    species,
+  );
   await clear.click();
   await expect(scene.locator(".pet")).toHaveCount(0);
   await expect(scene.locator(".empty-scene")).toHaveCount(0);

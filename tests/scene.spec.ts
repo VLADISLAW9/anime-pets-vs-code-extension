@@ -165,7 +165,7 @@ test("animation pauses without inactivity tracking or editor event reactions", a
     window.postMessage({ type: "runtime", active: true, idle: true }, "*"),
   );
   await expect(pet).toHaveAttribute("data-state", "happy");
-  await expect(page.getByText("Тихий час")).toHaveCount(0);
+  await expect(page.getByText("Quiet time")).toHaveCount(0);
   await page.evaluate(() =>
     window.postMessage({ type: "runtime", active: false }, "*"),
   );

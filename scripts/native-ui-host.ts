@@ -3,9 +3,7 @@ import process from "node:process";
 import * as vscode from "vscode";
 
 export async function run() {
-  await vscode.extensions
-    .getExtension("anime-pets-local.anime-pets")!
-    .activate();
+  await vscode.extensions.getExtension("VLADISLAW9.anime-pets")!.activate();
   await vscode.commands.executeCommand("vscode.moveViews", {
     viewIds: ["animePets.scene"],
     destinationId: "workbench.view.explorer",

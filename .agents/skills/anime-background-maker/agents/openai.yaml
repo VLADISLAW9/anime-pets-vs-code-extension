@@ -1,0 +1,4 @@
+interface:
+  display_name: "Anime Background Maker"
+  short_description: "Создание пиксельных фонов по существующим референсам"
+  default_prompt: "Используй $anime-background-maker, чтобы создать новый фон для аниме-компаньонов в стиле существующих фонов проекта."

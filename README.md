@@ -35,20 +35,18 @@ Requires **VS Code 1.96 or later**. You can also install a `.vsix` file through 
 
 ## The little controls
 
-| Action                 | How                                                                |
-| ---------------------- | ------------------------------------------------------------------ |
-| Add a companion        | Click **+** in the scene header                                    |
-| Add a random companion | Click the **question mark**                                        |
-| Change the background  | Click the **picture icon**                                         |
-| Make a character cheer | Click the character                                                |
-| Move a character       | Drag and drop                                                      |
-| Rename a character     | Run **Anime Pets: Переименовать персонажа** in the Command Palette |
-| Remove a character     | Click the **trash icon** and choose a character                    |
-| Clear the scene        | Run **Anime Pets: Удалить всех персонажей** in the Command Palette |
+| Action                 | How                                                              |
+| ---------------------- | ---------------------------------------------------------------- |
+| Add a companion        | Click **+** in the scene header                                  |
+| Add a random companion | Click the **question mark**                                      |
+| Change the background  | Click the **picture icon**                                       |
+| Make a character cheer | Click the character                                              |
+| Move a character       | Drag and drop                                                    |
+| Rename a character     | Run **Anime Pets: Rename Character** in the Command Palette      |
+| Remove a character     | Click the **trash icon** and choose a character                  |
+| Clear the scene        | Run **Anime Pets: Remove All Characters** in the Command Palette |
 
 Use `Tab` to focus a character and `Enter` or `Space` to make them cheer. The sidebar and editor tab share the same characters and background.
-
-_Some menu and command labels are currently in Russian._
 
 ## Development
 

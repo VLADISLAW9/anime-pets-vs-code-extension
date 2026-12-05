@@ -39,48 +39,48 @@
       },
       {
         "command": "animePets.sidebar.characters",
-        "title": "Добавить персонажа",
+        "title": "Add Character",
         "category": "Anime Pets",
         "icon": "$(add)"
       },
       {
         "command": "animePets.panel.characters",
-        "title": "Добавить персонажа",
+        "title": "Add Character",
         "category": "Anime Pets",
         "icon": "$(add)"
       },
       {
         "command": "animePets.sidebar.backgrounds",
-        "title": "Окружение",
+        "title": "Background",
         "category": "Anime Pets",
         "icon": "$(file-media)"
       },
       {
         "command": "animePets.panel.backgrounds",
-        "title": "Окружение",
+        "title": "Background",
         "category": "Anime Pets",
         "icon": "$(file-media)"
       },
       {
         "command": "animePets.remove",
-        "title": "Удалить персонажа",
+        "title": "Remove Character",
         "category": "Anime Pets",
         "icon": "$(trash)"
       },
       {
         "command": "animePets.rename",
-        "title": "Переименовать персонажа",
+        "title": "Rename Character",
         "category": "Anime Pets"
       },
       {
         "command": "animePets.random",
-        "title": "Добавить случайного персонажа",
+        "title": "Add Random Character",
         "category": "Anime Pets",
         "icon": "$(question)"
       },
       {
         "command": "animePets.clear",
-        "title": "Удалить всех персонажей",
+        "title": "Remove All Characters",
         "category": "Anime Pets",
         "icon": "$(clear-all)"
       }

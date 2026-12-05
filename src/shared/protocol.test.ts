@@ -33,11 +33,11 @@ describe("protocol", () => {
     state = applyMessage(state, {
       type: "rename",
       id: state.pets[0].id,
-      name: "Наруто",
+      name: "Naruto",
     });
     state = applyMessage(state, { type: "move", id: state.pets[0].id, x: 0.9 });
     assert.equal(state.settings.background, "sakura-park");
-    assert.equal(state.pets[0].name, "Наруто");
+    assert.equal(state.pets[0].name, "Naruto");
     assert.equal(state.pets[0].x, 0.9);
     assert.equal(
       applyMessage(state, { type: "remove", id: state.pets[0].id }).pets.length,

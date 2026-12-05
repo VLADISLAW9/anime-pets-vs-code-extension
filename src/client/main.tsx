@@ -8,7 +8,7 @@ import "./style.css";
 
 const App = () => {
   const surface = useSurface();
-  if (!surface.state) return <p role="status">Загрузка Anime Pets…</p>;
+  if (!surface.state) return <p role="status">Loading Anime Pets…</p>;
   return (
     <main>
       <Scene active={surface.active} state={surface.state} />

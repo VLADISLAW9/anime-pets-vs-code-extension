@@ -9,7 +9,7 @@ export const Scene = ({ state, active }: { state: State; active: boolean }) => {
   return (
     <div
       ref={scene.element}
-      aria-label="Интерактивная сцена Anime Pets"
+      aria-label="Interactive Anime Pets scene"
       className="scene"
       data-background={state.settings.background}
       data-paused={!active}
@@ -48,7 +48,7 @@ export const Scene = ({ state, active }: { state: State; active: boolean }) => {
                   character.frameWidth) *
                   scene.size,
             }}
-            aria-label={`${pet.name}: нажмите, чтобы порадовать, или перетащите`}
+            aria-label={`${pet.name}: click to cheer or drag to move`}
             className="pet"
             data-species={pet.species}
             onClick={(event) => {
@@ -73,7 +73,7 @@ export const Scene = ({ state, active }: { state: State; active: boolean }) => {
           </button>
         );
       })}
-      {!active ? <span className="scene-status">Пауза</span> : null}
+      {!active ? <span className="scene-status">Paused</span> : null}
     </div>
   );
 };

@@ -20,6 +20,8 @@ export function useScene(state: State, active: boolean) {
     pointer: number;
     offset: number;
     start: number;
+    startY: number;
+    initialLift: number;
     moved: boolean;
   } | null>(null);
   const lastClickRef = useRef(new Map<string, number>());
@@ -45,7 +47,11 @@ export function useScene(state: State, active: boolean) {
     const pet = state.pets.find((item) => item.id === id);
     const character = pet && charactersById.get(pet.species);
     if (!node || !character) return;
-    node.style.transform = `translateX(${frame.x}px)`;
+    node.style.transform = `translate(${frame.x}px, ${-frame.lift}px)`;
+    const shadow = node.querySelector<HTMLElement>(".pet-shadow")!;
+    shadow.style.translate = `0 ${frame.lift}px`;
+    shadow.style.scale = String(Math.max(0.35, 1 - frame.lift / (size * 5)));
+    shadow.style.opacity = String(Math.max(0.15, 1 - frame.lift / (size * 4)));
     const sprite = node.querySelector<HTMLElement>(".sprite")!;
     if (sprite.dataset.animation !== frame.state) {
       sprite.dataset.animation = frame.state;
@@ -86,11 +92,20 @@ export function useScene(state: State, active: boolean) {
         node.dataset.savedX = String(pet.x);
       }
       frame.x = clamp(frame.x, bounds.width - size);
+      frame.lift = clamp(frame.lift, bounds.height - layout.ground - size);
+      if (frame.state === "fall" && frame.lift === 0) frame.state = "idle";
       framesRef.current.set(pet.id, frame);
       renderFrame(pet.id, frame);
     }
     if (dragRef.current && !ids.has(dragRef.current.id)) dragRef.current = null;
-  }, [state.pets, bounds.width, size, renderFrame]);
+  }, [
+    state.pets,
+    bounds.width,
+    bounds.height,
+    layout.ground,
+    size,
+    renderFrame,
+  ]);
   useRaf(
     ({ delta }) => {
       for (const pet of state.pets) {
@@ -105,19 +120,26 @@ export function useScene(state: State, active: boolean) {
     { enabled: active && state.pets.length > 0, delay: 1000 / 30 },
   );
   function click(id: string) {
-    const now = Date.now();
-    if (now - (lastClickRef.current.get(id) ?? 0) < 1500) return;
-    lastClickRef.current.set(id, now);
     const pet = state.pets.find((item) => item.id === id);
     const frame = framesRef.current.get(id);
     const character = pet && charactersById.get(pet.species);
-    if (!frame || !character) return;
+    if (
+      !active ||
+      !frame ||
+      !character ||
+      frame.lift > 0 ||
+      dragRef.current?.id === id
+    )
+      return;
+    const now = Date.now();
+    if (now - (lastClickRef.current.get(id) ?? 0) < 1500) return;
+    lastClickRef.current.set(id, now);
     const next = cheer(frame);
     framesRef.current.set(id, next);
     renderFrame(id, next);
   }
   function pointerDown(event: PointerEvent<HTMLButtonElement>, id: string) {
-    if (event.button !== 0 || dragRef.current) return;
+    if (!active || event.button !== 0 || dragRef.current) return;
     const frame = framesRef.current.get(id);
     const scene = elementRef.current;
     if (!frame || !scene) return;
@@ -127,9 +149,12 @@ export function useScene(state: State, active: boolean) {
       pointer: event.pointerId,
       offset: event.clientX - scene.getBoundingClientRect().left - frame.x,
       start: event.clientX,
+      startY: event.clientY,
+      initialLift: frame.lift,
       moved: false,
     };
-    frame.state = "idle";
+    frame.state = frame.lift > 0 ? "held" : "idle";
+    frame.fallSpeed = 0;
     renderFrame(id, frame);
   }
   function pointerMove(event: PointerEvent<HTMLButtonElement>) {
@@ -138,7 +163,19 @@ export function useScene(state: State, active: boolean) {
     if (!current || current.pointer !== event.pointerId || !scene) return;
     const frame = framesRef.current.get(current.id);
     if (!frame) return;
-    current.moved ||= Math.abs(event.clientX - current.start) > 4;
+    const pet = state.pets.find((item) => item.id === current.id);
+    const character = pet && charactersById.get(pet.species);
+    const canLift = !!character;
+    current.moved ||=
+      Math.abs(event.clientX - current.start) > 4 ||
+      (canLift && Math.abs(event.clientY - current.startY) > 4);
+    if (canLift && current.moved) {
+      frame.lift = clamp(
+        current.initialLift + current.startY - event.clientY,
+        bounds.height - layout.ground - size,
+      );
+      frame.state = frame.lift > 0 ? "held" : "idle";
+    }
     const x = clamp(
       event.clientX - scene.getBoundingClientRect().left - current.offset,
       bounds.width - size,
@@ -155,6 +192,11 @@ export function useScene(state: State, active: boolean) {
     if (!current || current.pointer !== event.pointerId) return;
     dragRef.current = null;
     const frame = framesRef.current.get(current.id);
+    if (frame) {
+      frame.state = frame.lift > 0 ? "fall" : "idle";
+      frame.fallSpeed = 0;
+      renderFrame(current.id, frame);
+    }
     if (frame && current.moved)
       send({
         type: "move",
@@ -166,8 +208,19 @@ export function useScene(state: State, active: boolean) {
       event.currentTarget.releasePointerCapture(event.pointerId);
   }
   useEffect(() => {
-    if (!active) dragRef.current = null;
-  }, [active]);
+    if (!active && dragRef.current) {
+      const { id, pointer } = dragRef.current;
+      const frame = framesRef.current.get(id);
+      if (frame) {
+        frame.state = frame.lift > 0 ? "fall" : "idle";
+        frame.fallSpeed = 0;
+        renderFrame(id, frame);
+      }
+      dragRef.current = null;
+      const node = nodesRef.current.get(id);
+      if (node?.hasPointerCapture(pointer)) node.releasePointerCapture(pointer);
+    }
+  }, [active, renderFrame]);
   return {
     element: elementRef,
     nodes: nodesRef,

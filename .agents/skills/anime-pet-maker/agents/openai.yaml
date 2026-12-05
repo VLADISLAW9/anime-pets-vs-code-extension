@@ -1,4 +1,4 @@
 interface:
   display_name: "Anime Pet Maker"
-  short_description: "Создание и правка аниме-персонажей для питомцев"
-  default_prompt: "Используй $anime-pet-maker, чтобы создать или изменить аниме-персонажа в стиле текущего проекта."
+  short_description: "Create anime pets with seven sprite animations"
+  default_prompt: "Use $anime-pet-maker to create or edit an anime companion with all seven animations, including held and fall, in the current project's style."

@@ -31,6 +31,8 @@ const characterSchema = z.object({
     run: animation,
     sleep: animation,
     happy: animation,
+    held: animation,
+    fall: animation,
   }),
   behavior: z.object({
     speed: z.number().nonnegative(),

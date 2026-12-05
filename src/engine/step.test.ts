@@ -62,6 +62,24 @@ describe("step", () => {
       step(frame, character, 400, 96, 0.1),
     );
   });
+  it("Should accelerate a falling pet and land without going below the floor", () => {
+    const falling = { ...initialFrame(30), state: "fall" as const, lift: 200 };
+    const first = step(falling, character, 400, 96, 0.1);
+    const second = step(first, character, 400, 96, 0.1);
+    assert.ok(first.lift < falling.lift);
+    assert.ok(first.lift - second.lift > falling.lift - first.lift);
+    assert.equal(second.x, 30);
+    let landed = second;
+    for (let i = 0; i < 30 && landed.lift > 0; i++)
+      landed = step(landed, character, 400, 96, 0.1);
+    assert.equal(landed.lift, 0);
+    assert.equal(landed.fallSpeed, 0);
+    assert.equal(landed.state, "idle");
+  });
+  it("Should keep a held pet suspended until released", () => {
+    const held = { ...initialFrame(30), state: "held" as const, lift: 150 };
+    assert.deepEqual(step(held, character, 400, 96, 1), held);
+  });
   it("Should cheer on click without changing position or direction", () => {
     const frame = { ...initialFrame(30), direction: -1 as const };
     assert.deepEqual(cheer(frame), { ...frame, state: "happy", remaining: 3 });

@@ -217,3 +217,14 @@ button {
     animation: none;
   }
 }
+
+.pet:is([data-state="held"], [data-state="fall"]) {
+  z-index: 4;
+}
+.pet[data-state="held"] {
+  cursor: grabbing;
+}
+.pet:is([data-state="held"], [data-state="fall"]) .pet-art,
+.pet:is([data-state="held"], [data-state="fall"]) .pet-shadow {
+  animation: none;
+}

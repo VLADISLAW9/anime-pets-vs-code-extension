@@ -40,6 +40,20 @@
           "frames": 4,
           "fps": 6,
           "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/naruto-v2/held.png",
+          "gif": "characters/naruto-v2/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/naruto-v2/fall.png",
+          "gif": "characters/naruto-v2/fall.gif",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
         }
       },
       "preview": "characters/naruto-v2/preview.png",
@@ -96,6 +110,20 @@
           "spriteSheet": "characters/gojo-v2/happy.png",
           "frames": 4,
           "fps": 6,
+          "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/gojo-v2/held.png",
+          "gif": "characters/gojo-v2/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/gojo-v2/fall.png",
+          "gif": "characters/gojo-v2/fall.gif",
+          "frames": 4,
+          "fps": 8,
           "loop": true
         }
       },
@@ -154,6 +182,20 @@
           "frames": 4,
           "fps": 6,
           "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/luffy-v2/held.png",
+          "gif": "characters/luffy-v2/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/luffy-v2/fall.png",
+          "gif": "characters/luffy-v2/fall.gif",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
         }
       },
       "preview": "characters/luffy-v2/preview.png",
@@ -210,6 +252,20 @@
           "spriteSheet": "characters/chainsaw-man/happy.png",
           "frames": 4,
           "fps": 6,
+          "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/chainsaw-man/held.png",
+          "gif": "characters/chainsaw-man/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/chainsaw-man/fall.png",
+          "gif": "characters/chainsaw-man/fall.gif",
+          "frames": 4,
+          "fps": 8,
           "loop": true
         }
       },
@@ -268,6 +324,20 @@
           "frames": 4,
           "fps": 6,
           "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/makima/held.png",
+          "gif": "characters/makima/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/makima/fall.png",
+          "gif": "characters/makima/fall.gif",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
         }
       },
       "preview": "characters/makima/preview.png",
@@ -324,6 +394,20 @@
           "spriteSheet": "characters/yuji-itadori/happy.png",
           "frames": 4,
           "fps": 6,
+          "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/yuji-itadori/held.png",
+          "gif": "characters/yuji-itadori/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/yuji-itadori/fall.png",
+          "gif": "characters/yuji-itadori/fall.gif",
+          "frames": 4,
+          "fps": 8,
           "loop": true
         }
       },
@@ -382,6 +466,20 @@
           "frames": 4,
           "fps": 6,
           "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/seishiro-nagi/held.png",
+          "gif": "characters/seishiro-nagi/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/seishiro-nagi/fall.png",
+          "gif": "characters/seishiro-nagi/fall.gif",
+          "frames": 4,
+          "fps": 8,
+          "loop": true
         }
       },
       "preview": "characters/seishiro-nagi/preview.png",
@@ -438,6 +536,20 @@
           "spriteSheet": "characters/denis/happy.png",
           "frames": 4,
           "fps": 6,
+          "loop": true
+        },
+        "held": {
+          "spriteSheet": "characters/denis/held.png",
+          "gif": "characters/denis/held.gif",
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "fall": {
+          "spriteSheet": "characters/denis/fall.png",
+          "gif": "characters/denis/fall.gif",
+          "frames": 4,
+          "fps": 8,
           "loop": true
         }
       },

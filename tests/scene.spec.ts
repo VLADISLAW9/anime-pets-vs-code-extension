@@ -235,3 +235,69 @@ test("twenty companions stay local and stop animation work while paused", async 
   });
   expect(externalRequests).toEqual([]);
 });
+
+for (const character of catalog.characters)
+  test(`${character.name} can be lifted, dropped and caught again`, async ({
+    page,
+  }) => {
+    const state = sceneState();
+    state.pets[0].species = character.id;
+    state.pets[0].name = character.name;
+    await openScene(page, state);
+    const pet = page.locator(".pet").first();
+    await expect(page.locator(".background")).toHaveCSS("height", "800px");
+    const initial = (await pet.boundingBox())!;
+    const lift = async (x: number, y: number) => {
+      const box = (await pet.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(x, y, { steps: 6 });
+      await expect(pet).toHaveAttribute("data-state", "held");
+    };
+    await lift(
+      initial.x + initial.width / 2,
+      initial.y + initial.height / 2 - 200,
+    );
+    expect((await pet.boundingBox())!.y).toBeLessThan(initial.y - 150);
+    await expect(pet.locator(".sprite")).toHaveCSS(
+      "background-image",
+      new RegExp(character.animations.held.spriteSheet.replaceAll(".", "\\.")),
+    );
+    await page.screenshot({ path: `test-results/${character.id}-held.png` });
+    await page.mouse.up();
+    await expect(pet).toHaveAttribute("data-state", "fall");
+    await expect(pet.locator(".sprite")).toHaveCSS(
+      "background-image",
+      new RegExp(character.animations.fall.spriteSheet.replaceAll(".", "\\.")),
+    );
+    const air = (await pet.boundingBox())!;
+    await lift(air.x + air.width / 2, air.y + air.height / 2 - 30);
+    await page.mouse.up();
+    await page.evaluate(() =>
+      window.postMessage({ type: "runtime", active: false }, "*"),
+    );
+    await expect(page.locator(".scene")).toHaveAttribute("data-paused", "true");
+    await page.screenshot({ path: `test-results/${character.id}-falling.png` });
+    const paused = (await pet.boundingBox())!;
+    await page.waitForTimeout(200);
+    expect((await pet.boundingBox())!.y).toBe(paused.y);
+    await page.evaluate(() =>
+      window.postMessage({ type: "runtime", active: true }, "*"),
+    );
+    await expect(pet).toHaveAttribute("data-state", "idle");
+    expect((await pet.boundingBox())!.y).toBeCloseTo(initial.y, 0);
+    await pet.click();
+    await expect(pet).toHaveAttribute("data-state", "happy");
+    await page.setViewportSize({ width: 320, height: 300 });
+    await expect(page.locator(".scene")).toHaveCSS("width", "320px");
+    await expect(page.locator(".background")).toHaveCSS("height", "300px");
+    const narrow = (await pet.boundingBox())!;
+    await lift(narrow.x + narrow.width / 2, narrow.y + narrow.height / 2 - 90);
+    await page.mouse.up();
+    await expect(pet).toHaveAttribute("data-state", "idle");
+    expect((await pet.boundingBox())!.y).toBeCloseTo(narrow.y, 0);
+    const saved = await page.evaluate(
+      () => JSON.parse(localStorage.getItem("anime-pets-preview")!) as State,
+    );
+    expect(saved.pets[0]).not.toHaveProperty("lift");
+  });

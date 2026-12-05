@@ -2,14 +2,18 @@ import type { AnimationName, Background, Character } from "../shared/catalog";
 
 export interface Frame {
   direction: -1 | 1;
+  fallSpeed: number;
+  lift: number;
   remaining: number;
-  state: AnimationName;
+  state: "fall" | "held" | AnimationName;
   x: number;
 }
 export const clamp = (value: number, max: number) =>
   Math.max(0, Math.min(Math.max(0, max), value));
 export const initialFrame = (x: number): Frame => ({
   x,
+  lift: 0,
+  fallSpeed: 0,
   direction: 1,
   state: "idle",
   remaining: 2,
@@ -23,6 +27,22 @@ export function step(
   random = Math.random,
 ): Frame {
   const dt = Math.min(0.1, Math.max(0, seconds));
+  if (frame.state === "held") return frame;
+  if (frame.state === "fall") {
+    const gravity = size * 18;
+    const lift = Math.max(
+      0,
+      frame.lift - frame.fallSpeed * dt - (gravity * dt * dt) / 2,
+    );
+    return {
+      ...frame,
+      x: clamp(frame.x, width - size),
+      lift,
+      fallSpeed: lift > 0 ? frame.fallSpeed + gravity * dt : 0,
+      state: lift > 0 ? "fall" : "idle",
+      remaining: 1,
+    };
+  }
   let { x, direction, state, remaining } = frame;
   remaining -= dt;
   if (remaining <= 0) {

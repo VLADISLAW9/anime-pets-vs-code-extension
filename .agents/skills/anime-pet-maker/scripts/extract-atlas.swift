@@ -7,6 +7,11 @@ import UniformTypeIdentifiers
 let input = CommandLine.arguments[1]
 let output = CommandLine.arguments[2]
 let groundedHappy = CommandLine.arguments.contains("--grounded-happy")
+let air = CommandLine.arguments.contains("--air")
+let heightArgument = CommandLine.arguments.first { $0.hasPrefix("--target-height=") }
+let targetHeight = heightArgument.flatMap { Double($0.dropFirst(16)) }
+precondition(heightArgument == nil || (targetHeight != nil && targetHeight! >= 1 && targetHeight! <= 56),
+    "Target height must be between 1 and 56 pixels")
 let scaleArgument = CommandLine.arguments.first { $0.hasPrefix("--scale=") }
 let scaleMultiplier = scaleArgument.flatMap { Double($0.dropFirst(8)) } ?? 1.0
 precondition(scaleMultiplier.isFinite && scaleMultiplier > 0 && scaleMultiplier <= 1,
@@ -35,14 +40,16 @@ func savePNG(_ img: CGImage, _ name: String) {
     CGImageDestinationAddImage(dest, img, nil)
     precondition(CGImageDestinationFinalize(dest))
 }
-let names = ["idle", "walk", "run", "sleep", "happy"]
-let fps = [4.0, 8.0, 10.0, 3.0, 6.0]
-for row in 0..<5 {
+let names = air ? ["held", "fall"] : ["idle", "walk", "run", "sleep", "happy"]
+let fps = air ? [6.0, 8.0] : [4.0, 8.0, 10.0, 3.0, 6.0]
+let rows = names.count
+var atlasScale: Double? = nil
+for row in 0..<rows {
     var strip = [UInt8](repeating: 0, count: 256 * 64 * 4)
     var frames: [CGImage] = []
     for col in 0..<4 {
         let x0 = col * width / 4, x1 = (col + 1) * width / 4
-        let y0 = row * height / 5, y1 = (row + 1) * height / 5
+        let y0 = row * height / rows, y1 = (row + 1) * height / rows
         let cw = x1 - x0, ch = y1 - y0
         var visited = [Bool](repeating: false, count: cw * ch)
         var main: [Int] = []
@@ -72,10 +79,14 @@ for row in 0..<5 {
         let minY = main.map { $0 / cw }.min()!, maxY = main.map { $0 / cw }.max()!
         let mask = Set(main)
         let bw = maxX - minX + 1, bh = maxY - minY + 1
-        let scale = 0.195 * 1402.0 / Double(height) * scaleMultiplier
+        if atlasScale == nil {
+            atlasScale = targetHeight.map { $0 / Double(bh) } ??
+                (air ? 0.215 * 560.0 : 0.195 * 1402.0) / Double(height)
+        }
+        let scale = atlasScale! * scaleMultiplier
         let dw = Int((Double(bw) * scale).rounded()), dh = Int((Double(bh) * scale).rounded())
         let left = (64 - dw) / 2
-        let bottom = row == 4 && col == 2 && !groundedHappy ? 52 : (row == 2 && col % 2 == 1 ? 57 : 60)
+        let bottom = air ? 60 : (row == 4 && col == 2 && !groundedHappy ? 52 : (row == 2 && col % 2 == 1 ? 57 : 60))
         let top = bottom - dh
         precondition(top >= 0 && left >= 0)
         var frame = [UInt8](repeating: 0, count: 64 * 64 * 4)
@@ -95,7 +106,7 @@ for row in 0..<5 {
         }}}
         let img = image(frame, 64, 64)
         frames.append(img)
-        if row == 0 && col == 0 { savePNG(img, output + "/preview.png") }
+        if !air && row == 0 && col == 0 { savePNG(img, output + "/preview.png") }
         print("\(names[row])[\(col)]: \(bw)x\(bh) → \(dw)x\(dh), bottom \(bottom)")
     }
     savePNG(image(strip, 256, 64), output + "/" + names[row] + ".png")
